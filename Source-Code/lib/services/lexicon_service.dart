@@ -25,6 +25,7 @@ class LexiconService extends ChangeNotifier {
   bool _isLoaded = false;
   String? _loadError;
   int _reviewedToday = 0;
+  int _dailyWordIndex = 0;
   int _idCounter = 100;
 
   bool get isLoaded => _isLoaded;
@@ -38,7 +39,24 @@ class LexiconService extends ChangeNotifier {
   int get masteredCount => _words.where((w) => w.isMastered).length;
   int get learningCount => _words.where((w) => !w.isMastered).length;
 
-  WordEntry? get wordOfTheDay => _words.isEmpty ? null : _words.first;
+  WordEntry? get wordOfTheDay {
+    if (_words.isEmpty) return null;
+    return _words[_dailyWordIndex % _words.length];
+  }
+
+  void cycleDailyWord() {
+    if (_words.length <= 1) return;
+    _dailyWordIndex = (_dailyWordIndex + 1) % _words.length;
+    notifyListeners();
+  }
+
+  int countByPartOfSpeech(String pos) =>
+      _words.where((w) => w.partOfSpeech == pos).length;
+
+  double get masteryRate {
+    if (_words.isEmpty) return 0;
+    return (masteredCount / _words.length).clamp(0.0, 1.0);
+  }
 
   double get dailyProgress {
     if (_settings.dailyGoal <= 0) return 0;
@@ -67,6 +85,7 @@ class LexiconService extends ChangeNotifier {
 
   Future<void> resetToSeed() async {
     _reviewedToday = 0;
+    _dailyWordIndex = 0;
     await initialize();
   }
 

@@ -27,6 +27,9 @@ class AppShell extends StatefulWidget {
 class _AppShellState extends State<AppShell> {
   int _selectedIndex = 0;
   LibraryFilter _libraryFilter = LibraryFilter.all;
+  String? _libraryPartOfSpeech;
+  String _librarySearchQuery = '';
+  int _librarySearchVersion = 0;
 
   static const _titles = ['Lexivo', 'Library', 'Practice', 'Settings'];
 
@@ -56,9 +59,16 @@ class _AppShellState extends State<AppShell> {
     );
   }
 
-  void _openLibraryWithFilter(LibraryFilter filter) {
+  void _openLibrary({
+    LibraryFilter filter = LibraryFilter.all,
+    String? partOfSpeech,
+    String query = '',
+  }) {
     setState(() {
       _libraryFilter = filter;
+      _libraryPartOfSpeech = partOfSpeech;
+      _librarySearchQuery = query;
+      _librarySearchVersion += 1;
       _selectedIndex = 1;
     });
   }
@@ -68,14 +78,21 @@ class _AppShellState extends State<AppShell> {
     final pages = [
       HomeScreen(
         service: widget.service,
-        onOpenLibrary: _openLibraryWithFilter,
+        authService: widget.authService,
+        onOpenLibrary: _openLibrary,
         onOpenPractice: () => setState(() => _selectedIndex = 2),
+        onOpenSettings: () => setState(() => _selectedIndex = 3),
         onAddWord: _openAddWordSheet,
       ),
       LibraryScreen(
         service: widget.service,
         filter: _libraryFilter,
         onFilterChanged: (filter) => setState(() => _libraryFilter = filter),
+        selectedPartOfSpeech: _libraryPartOfSpeech,
+        onPartOfSpeechChanged: (pos) =>
+            setState(() => _libraryPartOfSpeech = pos),
+        initialSearchQuery: _librarySearchQuery,
+        searchQueryVersion: _librarySearchVersion,
         onAddWord: _openAddWordSheet,
       ),
       PracticeScreen(

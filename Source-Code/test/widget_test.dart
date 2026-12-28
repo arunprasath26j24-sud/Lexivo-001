@@ -319,13 +319,24 @@ void main() {
     expect(find.text('All (10)'), findsOneWidget);
 
     // Filter search works live.
-    await tester.enterText(find.byType(TextField), 'Lucid');
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Search words, definitions, or synonyms'),
+      'Lucid',
+    );
     await tester.pumpAndSettle();
     expect(find.text('Lucid'), findsWidgets);
     expect(find.text('Ephemeral'), findsNothing);
 
     // Clear search works.
-    await tester.tap(find.byTooltip('Clear search'));
+    await tester.tap(
+      find.descendant(
+        of: find.widgetWithText(
+          TextField,
+          'Search words, definitions, or synonyms',
+        ),
+        matching: find.byTooltip('Clear search'),
+      ),
+    );
     await tester.pumpAndSettle();
     expect(find.text('Ephemeral'), findsWidgets);
 
@@ -405,5 +416,72 @@ void main() {
 
     expect(service.totalCount, initialCount + 1);
     expect(find.text('Serendipity'), findsWidgets);
+  });
+
+  testWidgets('Home dashboard greeting, daily shuffle, search, and categories',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(420, 960);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final service = await createLoadedService(tester);
+    final authService = AuthService();
+    service.completeOnboarding();
+    await authService.signIn(
+      email: AuthService.demoEmail,
+      password: AuthService.demoPassword,
+    );
+
+    await tester.pumpWidget(
+      LexivoApp(
+        service: service,
+        authService: authService,
+        showSplash: false,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Greeting includes signed-in user's first name.
+    expect(find.textContaining('Alex'), findsOneWidget);
+    expect(find.text('Categories'), findsOneWidget);
+    expect(find.text('Learning statistics'), findsOneWidget);
+    expect(find.text('Overall mastery'), findsOneWidget);
+    expect(find.text('30%'), findsOneWidget);
+
+    // Daily word shuffle cycles to the next word.
+    final firstDaily = service.wordOfTheDay?.term;
+    await tester.tap(find.byTooltip('Next daily word'));
+    await tester.pumpAndSettle();
+    expect(service.wordOfTheDay?.term, isNot(firstDaily));
+
+    // Inline search finds matching words and opens Library pre-filtered.
+    await tester.enterText(
+      find.widgetWithText(
+        TextField,
+        'Search vocabulary, meanings, or synonyms',
+      ),
+      'Catalyst',
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('See all in Library'), findsOneWidget);
+
+    await tester.tap(find.text('See all in Library'));
+    await tester.pumpAndSettle();
+    expect(find.text('Search words, definitions, or synonyms'), findsOneWidget);
+    expect(find.text('Catalyst'), findsWidgets);
+
+    // Return to Home and tap a category to filter Library.
+    await tester.tap(find.text('Home'));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: find.byType(ListView),
+        matching: find.text('Verb'),
+      ).first,
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Mitigate'), findsWidgets);
+    expect(find.text('Synthesize'), findsWidgets);
   });
 }

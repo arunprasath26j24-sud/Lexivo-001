@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/word_entry.dart';
+import '../services/auth_service.dart';
 import '../services/lexicon_service.dart';
 import '../theme/lexivo_spacing.dart';
 import '../theme/lexivo_theme.dart';
@@ -9,27 +10,83 @@ import '../widgets/stat_card.dart';
 import '../widgets/word_card.dart';
 import 'word_detail_screen.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({
     super.key,
     required this.service,
+    required this.authService,
     required this.onOpenLibrary,
     required this.onOpenPractice,
+    required this.onOpenSettings,
     required this.onAddWord,
   });
 
   final LexiconService service;
-  final void Function(LibraryFilter filter) onOpenLibrary;
+  final AuthService authService;
+  final void Function({
+    LibraryFilter filter,
+    String? partOfSpeech,
+    String query,
+  }) onOpenLibrary;
   final VoidCallback onOpenPractice;
+  final VoidCallback onOpenSettings;
   final VoidCallback onAddWord;
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  final _searchController = TextEditingController();
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   void _openWordDetail(BuildContext context, String wordId) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => WordDetailScreen(service: service, wordId: wordId),
+        builder: (_) => WordDetailScreen(
+          service: widget.service,
+          wordId: wordId,
+        ),
       ),
     );
   }
+
+  String _greetingText() {
+    final hour = DateTime.now().hour;
+    if (hour < 12) return 'Good morning';
+    if (hour < 17) return 'Good afternoon';
+    return 'Good evening';
+  }
+
+  String _firstName() {
+    final name = widget.authService.currentUser?.displayName.trim() ?? '';
+    if (name.isEmpty) return 'Learner';
+    return name.split(RegExp(r'\s+')).first;
+  }
+
+  void _submitSearch() {
+    final query = _searchController.text.trim();
+    if (query.isEmpty) return;
+    widget.onOpenLibrary(
+      filter: LibraryFilter.all,
+      partOfSpeech: null,
+      query: query,
+    );
+  }
+
+  IconData _categoryIcon(String pos) => switch (pos) {
+        'Noun' => Icons.category_outlined,
+        'Verb' => Icons.bolt_outlined,
+        'Adjective' => Icons.palette_outlined,
+        'Adverb' => Icons.speed_outlined,
+        'Phrase' => Icons.chat_bubble_outline,
+        _ => Icons.label_outline,
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -38,10 +95,17 @@ class HomeScreen extends StatelessWidget {
     final semantics = context.lexivoColors;
 
     return ListenableBuilder(
-      listenable: service,
+      listenable: Listenable.merge([widget.service, widget.authService]),
       builder: (context, _) {
+        final service = widget.service;
         final featured = service.wordOfTheDay;
+        final user = widget.authService.currentUser;
+        final query = _searchController.text.trim();
+        final searchMatches = query.isEmpty
+            ? const <WordEntry>[]
+            : service.filterWords(query: query).take(4).toList(growable: false);
         final recentWords = service.words.take(4).toList(growable: false);
+        final masteryPercent = (service.masteryRate * 100).round();
 
         return LayoutBuilder(
           builder: (context, constraints) {
@@ -53,14 +117,204 @@ class HomeScreen extends StatelessWidget {
               child: ListView(
                 padding: padding,
                 children: [
+                  // 1. Greeting Header
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              '${_greetingText()}, ${_firstName()}',
+                              style: theme.textTheme.headlineSmall,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              'Ready to expand your vocabulary today?',
+                              style: theme.textTheme.bodySmall,
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: LexivoSpacing.sm),
+                      Tooltip(
+                        message: 'Account & settings',
+                        child: InkWell(
+                          onTap: widget.onOpenSettings,
+                          customBorder: const CircleBorder(),
+                          child: CircleAvatar(
+                            radius: 22,
+                            backgroundColor: scheme.primaryContainer,
+                            foregroundColor: scheme.onPrimaryContainer,
+                            child: Text(
+                              user?.initials ?? 'L',
+                              style: theme.textTheme.titleSmall?.copyWith(
+                                color: scheme.onPrimaryContainer,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: LexivoSpacing.md),
+
+                  // 2. Search Bar (with inline instant matches)
+                  TextField(
+                    controller: _searchController,
+                    textInputAction: TextInputAction.search,
+                    onChanged: (_) => setState(() {}),
+                    onSubmitted: (_) => _submitSearch(),
+                    decoration: InputDecoration(
+                      hintText: 'Search vocabulary, meanings, or synonyms',
+                      prefixIcon: const Icon(Icons.search),
+                      suffixIcon: query.isEmpty
+                          ? null
+                          : Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                IconButton(
+                                  tooltip: 'Clear search',
+                                  onPressed: () {
+                                    _searchController.clear();
+                                    setState(() {});
+                                  },
+                                  icon: const Icon(Icons.close),
+                                ),
+                                IconButton(
+                                  tooltip: 'Open in Library',
+                                  onPressed: _submitSearch,
+                                  icon: const Icon(Icons.arrow_forward),
+                                ),
+                              ],
+                            ),
+                    ),
+                  ),
+                  if (query.isNotEmpty) ...[
+                    const SizedBox(height: LexivoSpacing.xs),
+                    Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(LexivoSpacing.sm),
+                        child: searchMatches.isEmpty
+                            ? Padding(
+                                padding: const EdgeInsets.all(LexivoSpacing.xs),
+                                child: Text(
+                                  'No words match "$query".',
+                                  style: theme.textTheme.bodyMedium?.copyWith(
+                                    color: scheme.onSurfaceVariant,
+                                  ),
+                                ),
+                              )
+                            : Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  for (final match in searchMatches)
+                                    ListTile(
+                                      dense: true,
+                                      contentPadding:
+                                          const EdgeInsets.symmetric(
+                                        horizontal: LexivoSpacing.xs,
+                                      ),
+                                      title: Text(match.term),
+                                      subtitle: Text(
+                                        match.definition,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                      trailing: Chip(
+                                        label: Text(match.partOfSpeech),
+                                        visualDensity: VisualDensity.compact,
+                                      ),
+                                      onTap: () =>
+                                          _openWordDetail(context, match.id),
+                                    ),
+                                  Align(
+                                    alignment: Alignment.centerRight,
+                                    child: TextButton.icon(
+                                      onPressed: _submitSearch,
+                                      icon: const Icon(
+                                        Icons.open_in_new,
+                                        size: 16,
+                                      ),
+                                      label: const Text('See all in Library'),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: LexivoSpacing.md),
+
+                  // 3. Daily Word Hero Card
                   if (featured != null) ...[
                     _HeroWordCard(
                       word: featured,
                       onTap: () => _openWordDetail(context, featured.id),
                       onToggleSaved: () => service.toggleSaved(featured.id),
+                      onNextWord: service.totalCount > 1
+                          ? service.cycleDailyWord
+                          : null,
                     ),
-                    const SizedBox(height: LexivoSpacing.md),
+                    const SizedBox(height: LexivoSpacing.lg),
                   ],
+
+                  // 4. Categories
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Categories',
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.titleMedium,
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: () => widget.onOpenLibrary(
+                          filter: LibraryFilter.all,
+                          partOfSpeech: null,
+                          query: '',
+                        ),
+                        child: const Text('Browse all'),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: LexivoSpacing.xs),
+                  SizedBox(
+                    height: 92,
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      itemCount: LexiconService.partsOfSpeech.length,
+                      separatorBuilder: (_, _) =>
+                          const SizedBox(width: LexivoSpacing.sm),
+                      itemBuilder: (context, index) {
+                        final pos = LexiconService.partsOfSpeech[index];
+                        final count = service.countByPartOfSpeech(pos);
+                        return _CategoryTile(
+                          label: pos,
+                          count: count,
+                          icon: _categoryIcon(pos),
+                          onTap: () => widget.onOpenLibrary(
+                            filter: LibraryFilter.all,
+                            partOfSpeech: pos,
+                            query: '',
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: LexivoSpacing.lg),
+
+                  // 5. Learning Statistics
+                  Text(
+                    'Learning statistics',
+                    style: theme.textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: LexivoSpacing.xs),
                   Card(
                     child: Padding(
                       padding: const EdgeInsets.all(LexivoSpacing.md),
@@ -84,7 +338,7 @@ class HomeScreen extends StatelessWidget {
                                       child: Text(
                                         'Daily goal',
                                         overflow: TextOverflow.ellipsis,
-                                        style: theme.textTheme.titleMedium,
+                                        style: theme.textTheme.titleSmall,
                                       ),
                                     ),
                                   ],
@@ -102,7 +356,7 @@ class HomeScreen extends StatelessWidget {
                               ),
                             ],
                           ),
-                          const SizedBox(height: LexivoSpacing.sm),
+                          const SizedBox(height: LexivoSpacing.xs),
                           ClipRRect(
                             borderRadius: LexivoRadii.pillAll,
                             child: LinearProgressIndicator(
@@ -110,11 +364,55 @@ class HomeScreen extends StatelessWidget {
                               minHeight: 8,
                             ),
                           ),
+                          const SizedBox(height: LexivoSpacing.md),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Expanded(
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      Icons.insights,
+                                      size: 18,
+                                      color: semantics.success,
+                                    ),
+                                    const SizedBox(width: LexivoSpacing.xs),
+                                    Flexible(
+                                      child: Text(
+                                        'Overall mastery',
+                                        overflow: TextOverflow.ellipsis,
+                                        style: theme.textTheme.titleSmall,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              Text(
+                                '$masteryPercent%',
+                                style: theme.textTheme.labelMedium?.copyWith(
+                                  color: semantics.success,
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures(),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: LexivoSpacing.xs),
+                          ClipRRect(
+                            borderRadius: LexivoRadii.pillAll,
+                            child: LinearProgressIndicator(
+                              value: service.masteryRate,
+                              color: semantics.success,
+                              minHeight: 8,
+                            ),
+                          ),
                         ],
                       ),
                     ),
                   ),
-                  const SizedBox(height: LexivoSpacing.md),
+                  const SizedBox(height: LexivoSpacing.sm),
                   Row(
                     children: [
                       Expanded(
@@ -122,7 +420,11 @@ class HomeScreen extends StatelessWidget {
                           label: 'Total words',
                           value: '${service.totalCount}',
                           icon: Icons.library_books_outlined,
-                          onTap: () => onOpenLibrary(LibraryFilter.all),
+                          onTap: () => widget.onOpenLibrary(
+                            filter: LibraryFilter.all,
+                            partOfSpeech: null,
+                            query: '',
+                          ),
                         ),
                       ),
                       const SizedBox(width: LexivoSpacing.sm),
@@ -132,7 +434,11 @@ class HomeScreen extends StatelessWidget {
                           value: '${service.savedCount}',
                           icon: Icons.bookmark_outline,
                           accentColor: semantics.warning,
-                          onTap: () => onOpenLibrary(LibraryFilter.saved),
+                          onTap: () => widget.onOpenLibrary(
+                            filter: LibraryFilter.saved,
+                            partOfSpeech: null,
+                            query: '',
+                          ),
                         ),
                       ),
                       const SizedBox(width: LexivoSpacing.sm),
@@ -142,7 +448,11 @@ class HomeScreen extends StatelessWidget {
                           value: '${service.masteredCount}',
                           icon: Icons.check_circle_outline,
                           accentColor: semantics.success,
-                          onTap: () => onOpenLibrary(LibraryFilter.mastered),
+                          onTap: () => widget.onOpenLibrary(
+                            filter: LibraryFilter.mastered,
+                            partOfSpeech: null,
+                            query: '',
+                          ),
                         ),
                       ),
                     ],
@@ -153,18 +463,20 @@ class HomeScreen extends StatelessWidget {
                     runSpacing: LexivoSpacing.xs,
                     children: [
                       FilledButton.icon(
-                        onPressed: onOpenPractice,
+                        onPressed: widget.onOpenPractice,
                         icon: const Icon(Icons.style_outlined),
                         label: const Text('Practice Flashcards'),
                       ),
                       OutlinedButton.icon(
-                        onPressed: onAddWord,
+                        onPressed: widget.onAddWord,
                         icon: const Icon(Icons.add),
                         label: const Text('Add Word'),
                       ),
                     ],
                   ),
                   const SizedBox(height: LexivoSpacing.xl),
+
+                  // 6. Recent Vocabulary
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -177,7 +489,11 @@ class HomeScreen extends StatelessWidget {
                       ),
                       const SizedBox(width: LexivoSpacing.xs),
                       TextButton.icon(
-                        onPressed: () => onOpenLibrary(LibraryFilter.all),
+                        onPressed: () => widget.onOpenLibrary(
+                          filter: LibraryFilter.all,
+                          partOfSpeech: null,
+                          query: '',
+                        ),
                         label: const Text('View all'),
                         icon: const Icon(Icons.chevron_right, size: 18),
                         iconAlignment: IconAlignment.end,
@@ -194,7 +510,7 @@ class HomeScreen extends StatelessWidget {
                             const Text('Your lexicon is empty.'),
                             const SizedBox(height: LexivoSpacing.xs),
                             TextButton.icon(
-                              onPressed: onAddWord,
+                              onPressed: widget.onAddWord,
                               icon: const Icon(Icons.add),
                               label: const Text('Add your first word'),
                             ),
@@ -241,8 +557,8 @@ class HomeScreen extends StatelessWidget {
               child: WordCard(
                 word: left,
                 onTap: () => _openWordDetail(context, left.id),
-                onToggleSaved: () => service.toggleSaved(left.id),
-                onToggleMastered: () => service.toggleMastered(left.id),
+                onToggleSaved: () => widget.service.toggleSaved(left.id),
+                onToggleMastered: () => widget.service.toggleMastered(left.id),
               ),
             ),
             const SizedBox(width: LexivoSpacing.sm),
@@ -252,8 +568,9 @@ class HomeScreen extends StatelessWidget {
                   : WordCard(
                       word: right,
                       onTap: () => _openWordDetail(context, right.id),
-                      onToggleSaved: () => service.toggleSaved(right.id),
-                      onToggleMastered: () => service.toggleMastered(right.id),
+                      onToggleSaved: () => widget.service.toggleSaved(right.id),
+                      onToggleMastered: () =>
+                          widget.service.toggleMastered(right.id),
                     ),
             ),
           ],
@@ -267,16 +584,76 @@ class HomeScreen extends StatelessWidget {
   }
 }
 
+class _CategoryTile extends StatelessWidget {
+  const _CategoryTile({
+    required this.label,
+    required this.count,
+    required this.icon,
+    required this.onTap,
+  });
+
+  final String label;
+  final int count;
+  final IconData icon;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+
+    return SizedBox(
+      width: 122,
+      child: Card(
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(LexivoSpacing.sm),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Icon(icon, size: 20, color: scheme.primary),
+                    Text(
+                      '$count',
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: scheme.primary,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                  ],
+                ),
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.titleSmall,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _HeroWordCard extends StatelessWidget {
   const _HeroWordCard({
     required this.word,
     required this.onTap,
     required this.onToggleSaved,
+    this.onNextWord,
   });
 
   final WordEntry word;
   final VoidCallback onTap;
   final VoidCallback onToggleSaved;
+  final VoidCallback? onNextWord;
 
   @override
   Widget build(BuildContext context) {
@@ -326,18 +703,32 @@ class _HeroWordCard extends StatelessWidget {
                         ),
                       ),
                     ),
-                    IconButton(
-                      tooltip:
-                          word.isSaved ? 'Remove bookmark' : 'Bookmark word',
-                      onPressed: onToggleSaved,
-                      icon: Icon(
-                        word.isSaved ? Icons.bookmark : Icons.bookmark_border,
-                        color: foreground,
-                      ),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (onNextWord != null)
+                          IconButton(
+                            tooltip: 'Next daily word',
+                            onPressed: onNextWord,
+                            icon: Icon(Icons.shuffle, color: foreground),
+                          ),
+                        IconButton(
+                          tooltip: word.isSaved
+                              ? 'Remove bookmark'
+                              : 'Bookmark word',
+                          onPressed: onToggleSaved,
+                          icon: Icon(
+                            word.isSaved
+                                ? Icons.bookmark
+                                : Icons.bookmark_border,
+                            color: foreground,
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
-                const SizedBox(height: LexivoSpacing.sm),
+                const SizedBox(height: LexivoSpacing.xs),
                 Text(
                   word.term,
                   style: theme.textTheme.displaySmall?.copyWith(

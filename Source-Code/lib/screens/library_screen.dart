@@ -14,25 +14,60 @@ class LibraryScreen extends StatefulWidget {
     required this.filter,
     required this.onFilterChanged,
     required this.onAddWord,
+    this.selectedPartOfSpeech,
+    this.onPartOfSpeechChanged,
+    this.initialSearchQuery = '',
+    this.searchQueryVersion = 0,
   });
 
   final LexiconService service;
   final LibraryFilter filter;
   final ValueChanged<LibraryFilter> onFilterChanged;
   final VoidCallback onAddWord;
+  final String? selectedPartOfSpeech;
+  final ValueChanged<String?>? onPartOfSpeechChanged;
+  final String initialSearchQuery;
+  final int searchQueryVersion;
 
   @override
   State<LibraryScreen> createState() => _LibraryScreenState();
 }
 
 class _LibraryScreenState extends State<LibraryScreen> {
-  final _searchController = TextEditingController();
-  String? _selectedPos;
+  late final TextEditingController _searchController;
+  String? _localSelectedPos;
+
+  String? get _activePos =>
+      widget.onPartOfSpeechChanged != null
+          ? widget.selectedPartOfSpeech
+          : _localSelectedPos;
+
+  @override
+  void initState() {
+    super.initState();
+    _searchController = TextEditingController(text: widget.initialSearchQuery);
+  }
+
+  @override
+  void didUpdateWidget(covariant LibraryScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.searchQueryVersion != oldWidget.searchQueryVersion) {
+      _searchController.text = widget.initialSearchQuery;
+    }
+  }
 
   @override
   void dispose() {
     _searchController.dispose();
     super.dispose();
+  }
+
+  void _setPartOfSpeech(String? pos) {
+    if (widget.onPartOfSpeechChanged != null) {
+      widget.onPartOfSpeechChanged!(pos);
+    } else {
+      setState(() => _localSelectedPos = pos);
+    }
   }
 
   void _openWordDetail(String wordId) {
@@ -48,8 +83,9 @@ class _LibraryScreenState extends State<LibraryScreen> {
 
   void _clearFilters() {
     _searchController.clear();
-    setState(() => _selectedPos = null);
+    _setPartOfSpeech(null);
     widget.onFilterChanged(LibraryFilter.all);
+    setState(() {});
   }
 
   @override
@@ -64,12 +100,12 @@ class _LibraryScreenState extends State<LibraryScreen> {
         final filtered = widget.service.filterWords(
           query: query,
           filter: widget.filter,
-          partOfSpeech: _selectedPos,
+          partOfSpeech: _activePos,
         );
 
         final hasActiveFilter = query.trim().isNotEmpty ||
             widget.filter != LibraryFilter.all ||
-            _selectedPos != null;
+            _activePos != null;
 
         return LayoutBuilder(
           builder: (context, constraints) {
@@ -170,10 +206,9 @@ class _LibraryScreenState extends State<LibraryScreen> {
                               ),
                               child: FilterChip(
                                 label: Text(pos),
-                                selected: _selectedPos == pos,
-                                onSelected: (selected) => setState(
-                                  () => _selectedPos = selected ? pos : null,
-                                ),
+                                selected: _activePos == pos,
+                                onSelected: (selected) =>
+                                    _setPartOfSpeech(selected ? pos : null),
                               ),
                             ),
                           ),
