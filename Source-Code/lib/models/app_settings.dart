@@ -9,6 +9,14 @@ class AppSettings {
     this.dailyGoal = 5,
     this.accent = LexivoAccent.indigo,
     this.hasCompletedOnboarding = false,
+    this.dailyRemindersEnabled = true,
+    this.reminderHour = 19,
+    this.reminderMinute = 0,
+    this.streakAlertsEnabled = true,
+    this.weeklySummaryEnabled = false,
+    this.soundEffectsEnabled = true,
+    this.autoPronounceEnabled = false,
+    this.soundVolume = 0.8,
   });
 
   final ThemeMode themeMode;
@@ -16,11 +24,41 @@ class AppSettings {
   final LexivoAccent accent;
   final bool hasCompletedOnboarding;
 
+  // Notification preferences
+  final bool dailyRemindersEnabled;
+  final int reminderHour;
+  final int reminderMinute;
+  final bool streakAlertsEnabled;
+  final bool weeklySummaryEnabled;
+
+  // Sound controls
+  final bool soundEffectsEnabled;
+  final bool autoPronounceEnabled;
+  final double soundVolume;
+
+  TimeOfDay get reminderTime =>
+      TimeOfDay(hour: reminderHour, minute: reminderMinute);
+
+  String get formattedReminderTime {
+    final hour12 = reminderHour % 12 == 0 ? 12 : reminderHour % 12;
+    final minute = reminderMinute.toString().padLeft(2, '0');
+    final period = reminderHour < 12 ? 'AM' : 'PM';
+    return '$hour12:$minute $period';
+  }
+
   AppSettings copyWith({
     ThemeMode? themeMode,
     int? dailyGoal,
     LexivoAccent? accent,
     bool? hasCompletedOnboarding,
+    bool? dailyRemindersEnabled,
+    int? reminderHour,
+    int? reminderMinute,
+    bool? streakAlertsEnabled,
+    bool? weeklySummaryEnabled,
+    bool? soundEffectsEnabled,
+    bool? autoPronounceEnabled,
+    double? soundVolume,
   }) {
     return AppSettings(
       themeMode: themeMode ?? this.themeMode,
@@ -28,6 +66,15 @@ class AppSettings {
       accent: accent ?? this.accent,
       hasCompletedOnboarding:
           hasCompletedOnboarding ?? this.hasCompletedOnboarding,
+      dailyRemindersEnabled:
+          dailyRemindersEnabled ?? this.dailyRemindersEnabled,
+      reminderHour: reminderHour ?? this.reminderHour,
+      reminderMinute: reminderMinute ?? this.reminderMinute,
+      streakAlertsEnabled: streakAlertsEnabled ?? this.streakAlertsEnabled,
+      weeklySummaryEnabled: weeklySummaryEnabled ?? this.weeklySummaryEnabled,
+      soundEffectsEnabled: soundEffectsEnabled ?? this.soundEffectsEnabled,
+      autoPronounceEnabled: autoPronounceEnabled ?? this.autoPronounceEnabled,
+      soundVolume: soundVolume ?? this.soundVolume,
     );
   }
 }

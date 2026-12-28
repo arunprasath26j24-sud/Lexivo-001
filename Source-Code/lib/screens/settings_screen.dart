@@ -11,6 +11,8 @@ import 'onboarding_screen.dart';
 import 'profile_screen.dart';
 import 'splash_screen.dart';
 
+/// Application settings screen covering account settings, theme selection,
+/// notification preferences, sound controls, study goal, data, and about.
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({
     super.key,
@@ -47,6 +49,42 @@ class SettingsScreen extends StatelessWidget {
     }
   }
 
+  Future<void> _showChangePasswordDialog(BuildContext context) async {
+    final result = await showDialog<AuthResult>(
+      context: context,
+      builder: (_) => _ChangePasswordDialog(authService: authService),
+    );
+
+    if (result != null && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            result.success
+                ? 'Password updated successfully.'
+                : (result.errorMessage ?? 'Unable to update password.'),
+          ),
+        ),
+      );
+    }
+  }
+
+  Future<void> _pickReminderTime(BuildContext context) async {
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: service.settings.reminderTime,
+    );
+    if (picked != null && context.mounted) {
+      service.setReminderTime(picked);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Daily reminder set for ${service.settings.formattedReminderTime}.',
+          ),
+        ),
+      );
+    }
+  }
+
   Future<void> _confirmReset(BuildContext context) async {
     final confirmed = await showDialog<bool>(
       context: context,
@@ -79,6 +117,17 @@ class SettingsScreen extends StatelessWidget {
     }
   }
 
+  Widget _sectionLabel(BuildContext context, String label) {
+    final theme = Theme.of(context);
+    return Text(
+      label,
+      style: theme.textTheme.labelSmall?.copyWith(
+        color: theme.colorScheme.primary,
+        letterSpacing: 1.0,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -89,60 +138,73 @@ class SettingsScreen extends StatelessWidget {
       builder: (context, _) {
         final settings = service.settings;
         final user = authService.currentUser;
+        final volumePercent = (settings.soundVolume * 100).round();
+
         return ResponsiveContent(
           maxWidth: LexivoBreakpoints.maxReadingWidth,
           child: ListView(
             padding: const EdgeInsets.all(LexivoSpacing.md),
             children: [
+              // 1. Account Settings
               if (user != null) ...[
-                Text(
-                  'ACCOUNT',
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: scheme.primary,
-                    letterSpacing: 1.0,
-                  ),
-                ),
+                _sectionLabel(context, 'ACCOUNT'),
                 const SizedBox(height: LexivoSpacing.xs),
                 Card(
                   clipBehavior: Clip.antiAlias,
-                  child: ListTile(
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: LexivoSpacing.md,
-                      vertical: LexivoSpacing.xs,
-                    ),
-                    leading: CircleAvatar(
-                      backgroundColor: scheme.primaryContainer,
-                      foregroundColor: scheme.onPrimaryContainer,
-                      child: Text(user.initials),
-                    ),
-                    title: Text(user.displayName),
-                    subtitle: Text(
-                      user.isGuest ? 'Guest session' : user.email,
-                    ),
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => ProfileScreen(
-                          service: service,
-                          authService: authService,
+                  child: Column(
+                    children: [
+                      ListTile(
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: LexivoSpacing.md,
+                          vertical: LexivoSpacing.xs,
+                        ),
+                        leading: CircleAvatar(
+                          backgroundColor: scheme.primaryContainer,
+                          foregroundColor: scheme.onPrimaryContainer,
+                          child: Text(user.initials),
+                        ),
+                        title: Text(user.displayName),
+                        subtitle: Text(
+                          user.isGuest ? 'Guest session' : user.email,
+                        ),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => ProfileScreen(
+                              service: service,
+                              authService: authService,
+                            ),
+                          ),
                         ),
                       ),
-                    ),
-                    trailing: OutlinedButton.icon(
-                      onPressed: () => _confirmSignOut(context),
-                      icon: const Icon(Icons.logout, size: 18),
-                      label: const Text('Sign out'),
-                    ),
+                      if (!user.isGuest) ...[
+                        const Divider(),
+                        ListTile(
+                          leading: const Icon(Icons.lock_reset_outlined),
+                          title: const Text('Change password'),
+                          subtitle: const Text('Update your account password'),
+                          trailing: const Icon(Icons.chevron_right),
+                          onTap: () => _showChangePasswordDialog(context),
+                        ),
+                      ],
+                      const Divider(),
+                      ListTile(
+                        leading: Icon(Icons.logout, color: scheme.error),
+                        title: Text(
+                          'Sign out',
+                          style: TextStyle(color: scheme.error),
+                        ),
+                        subtitle: const Text('Return to the sign-in screen'),
+                        onTap: () => _confirmSignOut(context),
+                      ),
+                    ],
                   ),
                 ),
                 const SizedBox(height: LexivoSpacing.xl),
               ],
-              Text(
-                'APPEARANCE',
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: scheme.primary,
-                  letterSpacing: 1.0,
-                ),
-              ),
+
+              // 2. Theme Selection & Appearance
+              _sectionLabel(context, 'APPEARANCE'),
               const SizedBox(height: LexivoSpacing.xs),
               Card(
                 child: Padding(
@@ -210,13 +272,129 @@ class SettingsScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: LexivoSpacing.xl),
-              Text(
-                'STUDY GOAL',
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: scheme.primary,
-                  letterSpacing: 1.0,
+
+              // 3. Notification Preferences
+              _sectionLabel(context, 'NOTIFICATIONS'),
+              const SizedBox(height: LexivoSpacing.xs),
+              Card(
+                clipBehavior: Clip.antiAlias,
+                child: Column(
+                  children: [
+                    SwitchListTile(
+                      secondary: const Icon(Icons.notifications_outlined),
+                      title: const Text('Daily reminders'),
+                      subtitle: const Text('Get reminded to practice vocabulary'),
+                      value: settings.dailyRemindersEnabled,
+                      onChanged: service.setDailyRemindersEnabled,
+                    ),
+                    const Divider(),
+                    ListTile(
+                      enabled: settings.dailyRemindersEnabled,
+                      leading: const Icon(Icons.schedule_outlined),
+                      title: const Text('Reminder time'),
+                      subtitle: Text(
+                        settings.dailyRemindersEnabled
+                            ? settings.formattedReminderTime
+                            : 'Reminders are turned off',
+                      ),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: settings.dailyRemindersEnabled
+                          ? () => _pickReminderTime(context)
+                          : null,
+                    ),
+                    const Divider(),
+                    SwitchListTile(
+                      secondary: const Icon(Icons.local_fire_department_outlined),
+                      title: const Text('Streak & quiz alerts'),
+                      subtitle: const Text(
+                        'Celebrate streaks and daily challenge nudges',
+                      ),
+                      value: settings.streakAlertsEnabled,
+                      onChanged: service.setStreakAlertsEnabled,
+                    ),
+                    const Divider(),
+                    SwitchListTile(
+                      secondary: const Icon(Icons.summarize_outlined),
+                      title: const Text('Weekly summary'),
+                      subtitle: const Text('Recap words learned each week'),
+                      value: settings.weeklySummaryEnabled,
+                      onChanged: service.setWeeklySummaryEnabled,
+                    ),
+                  ],
                 ),
               ),
+              const SizedBox(height: LexivoSpacing.xl),
+
+              // 4. Sound Controls
+              _sectionLabel(context, 'SOUND CONTROLS'),
+              const SizedBox(height: LexivoSpacing.xs),
+              Card(
+                clipBehavior: Clip.antiAlias,
+                child: Column(
+                  children: [
+                    SwitchListTile(
+                      secondary: const Icon(Icons.volume_up_outlined),
+                      title: const Text('Sound effects'),
+                      subtitle: const Text('Feedback tones for quizzes & cards'),
+                      value: settings.soundEffectsEnabled,
+                      onChanged: service.setSoundEffectsEnabled,
+                    ),
+                    const Divider(),
+                    SwitchListTile(
+                      secondary: const Icon(Icons.record_voice_over_outlined),
+                      title: const Text('Auto-play pronunciation'),
+                      subtitle: const Text(
+                        'Speak words when opening flashcards or details',
+                      ),
+                      value: settings.autoPronounceEnabled,
+                      onChanged: service.setAutoPronounceEnabled,
+                    ),
+                    const Divider(),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        LexivoSpacing.md,
+                        LexivoSpacing.sm,
+                        LexivoSpacing.md,
+                        LexivoSpacing.xs,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                'Playback volume',
+                                style: theme.textTheme.titleSmall,
+                              ),
+                              Text(
+                                '$volumePercent%',
+                                style: theme.textTheme.labelMedium?.copyWith(
+                                  color: scheme.primary,
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures(),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                          Slider(
+                            value: settings.soundVolume,
+                            onChanged: (settings.soundEffectsEnabled ||
+                                    settings.autoPronounceEnabled)
+                                ? service.setSoundVolume
+                                : null,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: LexivoSpacing.xl),
+
+              // 5. Study Goal
+              _sectionLabel(context, 'STUDY GOAL'),
               const SizedBox(height: LexivoSpacing.xs),
               Card(
                 child: ListTile(
@@ -257,15 +435,12 @@ class SettingsScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: LexivoSpacing.xl),
-              Text(
-                'DATA',
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: scheme.primary,
-                  letterSpacing: 1.0,
-                ),
-              ),
+
+              // 6. Data
+              _sectionLabel(context, 'DATA'),
               const SizedBox(height: LexivoSpacing.xs),
               Card(
+                clipBehavior: Clip.antiAlias,
                 child: Column(
                   children: [
                     ListTile(
@@ -305,15 +480,12 @@ class SettingsScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: LexivoSpacing.xl),
-              Text(
-                'ABOUT',
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: scheme.primary,
-                  letterSpacing: 1.0,
-                ),
-              ),
+
+              // 7. About
+              _sectionLabel(context, 'ABOUT'),
               const SizedBox(height: LexivoSpacing.xs),
               Card(
+                clipBehavior: Clip.antiAlias,
                 child: Column(
                   children: [
                     ListTile(
@@ -385,10 +557,126 @@ class SettingsScreen extends StatelessWidget {
                   ],
                 ),
               ),
+              const SizedBox(height: LexivoSpacing.lg),
             ],
           ),
         );
       },
+    );
+  }
+}
+
+class _ChangePasswordDialog extends StatefulWidget {
+  const _ChangePasswordDialog({required this.authService});
+
+  final AuthService authService;
+
+  @override
+  State<_ChangePasswordDialog> createState() => _ChangePasswordDialogState();
+}
+
+class _ChangePasswordDialogState extends State<_ChangePasswordDialog> {
+  final _formKey = GlobalKey<FormState>();
+  final _currentController = TextEditingController();
+  final _newController = TextEditingController();
+  final _confirmController = TextEditingController();
+  bool _obscure = true;
+  String? _error;
+
+  @override
+  void dispose() {
+    _currentController.dispose();
+    _newController.dispose();
+    _confirmController.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    setState(() => _error = null);
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+
+    final result = widget.authService.changePassword(
+      currentPassword: _currentController.text,
+      newPassword: _newController.text,
+    );
+    if (result.success) {
+      Navigator.of(context).pop(result);
+    } else {
+      setState(() => _error = result.errorMessage);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Change password'),
+      content: SingleChildScrollView(
+        child: Form(
+          key: _formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (_error != null) ...[
+                Text(
+                  _error!,
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.error,
+                  ),
+                ),
+                const SizedBox(height: LexivoSpacing.sm),
+              ],
+              TextFormField(
+                controller: _currentController,
+                obscureText: _obscure,
+                decoration: InputDecoration(
+                  labelText: 'Current password',
+                  suffixIcon: IconButton(
+                    tooltip: _obscure ? 'Show passwords' : 'Hide passwords',
+                    onPressed: () => setState(() => _obscure = !_obscure),
+                    icon: Icon(
+                      _obscure
+                          ? Icons.visibility_outlined
+                          : Icons.visibility_off_outlined,
+                    ),
+                  ),
+                ),
+                validator: AuthService.validatePassword,
+              ),
+              const SizedBox(height: LexivoSpacing.sm),
+              TextFormField(
+                controller: _newController,
+                obscureText: _obscure,
+                decoration: const InputDecoration(
+                  labelText: 'New password',
+                ),
+                validator: AuthService.validatePassword,
+              ),
+              const SizedBox(height: LexivoSpacing.sm),
+              TextFormField(
+                controller: _confirmController,
+                obscureText: _obscure,
+                decoration: const InputDecoration(
+                  labelText: 'Confirm new password',
+                ),
+                validator: (value) => AuthService.validateConfirmPassword(
+                  value,
+                  _newController.text,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: _submit,
+          child: const Text('Update'),
+        ),
+      ],
     );
   }
 }

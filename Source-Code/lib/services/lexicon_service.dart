@@ -606,6 +606,55 @@ class LexiconService extends ChangeNotifier {
     notifyListeners();
   }
 
+  void setDailyRemindersEnabled(bool value) {
+    if (_settings.dailyRemindersEnabled == value) return;
+    _settings = _settings.copyWith(dailyRemindersEnabled: value);
+    notifyListeners();
+  }
+
+  void setReminderTime(TimeOfDay time) {
+    if (_settings.reminderHour == time.hour &&
+        _settings.reminderMinute == time.minute) {
+      return;
+    }
+    _settings = _settings.copyWith(
+      reminderHour: time.hour,
+      reminderMinute: time.minute,
+    );
+    notifyListeners();
+  }
+
+  void setStreakAlertsEnabled(bool value) {
+    if (_settings.streakAlertsEnabled == value) return;
+    _settings = _settings.copyWith(streakAlertsEnabled: value);
+    notifyListeners();
+  }
+
+  void setWeeklySummaryEnabled(bool value) {
+    if (_settings.weeklySummaryEnabled == value) return;
+    _settings = _settings.copyWith(weeklySummaryEnabled: value);
+    notifyListeners();
+  }
+
+  void setSoundEffectsEnabled(bool value) {
+    if (_settings.soundEffectsEnabled == value) return;
+    _settings = _settings.copyWith(soundEffectsEnabled: value);
+    notifyListeners();
+  }
+
+  void setAutoPronounceEnabled(bool value) {
+    if (_settings.autoPronounceEnabled == value) return;
+    _settings = _settings.copyWith(autoPronounceEnabled: value);
+    notifyListeners();
+  }
+
+  void setSoundVolume(double value) {
+    final clamped = value.clamp(0.0, 1.0);
+    if (_settings.soundVolume == clamped) return;
+    _settings = _settings.copyWith(soundVolume: clamped);
+    notifyListeners();
+  }
+
   void completeOnboarding() {
     if (_settings.hasCompletedOnboarding) return;
     _settings = _settings.copyWith(hasCompletedOnboarding: true);

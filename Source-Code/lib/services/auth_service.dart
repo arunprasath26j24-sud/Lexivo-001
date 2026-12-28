@@ -228,6 +228,28 @@ class AuthService extends ChangeNotifier {
     return const AuthResult.success();
   }
 
+  AuthResult changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) {
+    final user = _currentUser;
+    if (user == null || user.isGuest) {
+      return const AuthResult.failure(
+        'Password changes are only available for registered accounts.',
+      );
+    }
+    final account = _accounts[user.email];
+    if (account == null || account.password != currentPassword) {
+      return const AuthResult.failure('Current password is incorrect.');
+    }
+    final newError = validatePassword(newPassword);
+    if (newError != null) return AuthResult.failure(newError);
+
+    account.password = newPassword;
+    notifyListeners();
+    return const AuthResult.success();
+  }
+
   void signOut() {
     if (_currentUser == null) return;
     _currentUser = null;

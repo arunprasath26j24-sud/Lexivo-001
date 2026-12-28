@@ -14,6 +14,7 @@ import 'package:lexivo/screens/profile_screen.dart';
 import 'package:lexivo/screens/quiz_screen.dart';
 import 'package:lexivo/screens/register_screen.dart';
 import 'package:lexivo/screens/search_screen.dart';
+import 'package:lexivo/screens/settings_screen.dart';
 import 'package:lexivo/screens/splash_screen.dart';
 import 'package:lexivo/services/auth_service.dart';
 import 'package:lexivo/services/lexicon_service.dart';
@@ -214,7 +215,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Guest Learner'), findsOneWidget);
 
-    await tester.tap(find.widgetWithText(OutlinedButton, 'Sign out'));
+    await tester.tap(find.text('Sign out'));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Sign out'));
     await tester.pumpAndSettle();
@@ -1056,5 +1057,84 @@ void main() {
     expect(authService.currentUser?.learningGoal, 'Business presentations');
     await tester.scrollUntilVisible(find.text('Alex Morgan'), -150);
     expect(find.text('Alex Morgan'), findsWidgets);
+  });
+
+  testWidgets('Application settings toggles notifications, sound, and password',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(420, 960);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final service = await createLoadedService(tester);
+    final authService = AuthService();
+    service.completeOnboarding();
+    await authService.signIn(
+      email: AuthService.demoEmail,
+      password: AuthService.demoPassword,
+    );
+
+    await tester.pumpWidget(
+      LexivoApp(
+        service: service,
+        authService: authService,
+        showSplash: false,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+
+    // Change password dialog updates account password.
+    await tester.tap(find.text('Change password'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Current password'),
+      AuthService.demoPassword,
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'New password'),
+      'NewLexivo99',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Confirm new password'),
+      'NewLexivo99',
+    );
+    await tester.tap(find.widgetWithText(FilledButton, 'Update'));
+    await tester.pumpAndSettle();
+    expect(find.text('Password updated successfully.'), findsOneWidget);
+
+    // Notification preferences toggle live.
+    final settingsScrollable = find
+        .descendant(
+          of: find.byType(SettingsScreen),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    await tester.scrollUntilVisible(
+      find.text('Weekly summary'),
+      200,
+      scrollable: settingsScrollable,
+    );
+    await tester.ensureVisible(find.text('Weekly summary'));
+    await tester.pumpAndSettle();
+    expect(service.settings.weeklySummaryEnabled, isFalse);
+    await tester.tap(find.text('Weekly summary'));
+    await tester.pumpAndSettle();
+    expect(service.settings.weeklySummaryEnabled, isTrue);
+
+    // Sound controls toggle live.
+    await tester.scrollUntilVisible(
+      find.text('Auto-play pronunciation'),
+      200,
+      scrollable: settingsScrollable,
+    );
+    await tester.ensureVisible(find.text('Auto-play pronunciation'));
+    await tester.pumpAndSettle();
+    expect(service.settings.autoPronounceEnabled, isFalse);
+    await tester.tap(find.text('Auto-play pronunciation'));
+    await tester.pumpAndSettle();
+    expect(service.settings.autoPronounceEnabled, isTrue);
   });
 }
