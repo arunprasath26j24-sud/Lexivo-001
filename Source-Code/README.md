@@ -5,10 +5,10 @@ The Lexivo Flutter application lives here. All `flutter` commands run from this 
 ## Folders
 
 - `lib/theme/` — `lexivo_colors.dart`, `lexivo_spacing.dart`, `lexivo_typography.dart`, `lexivo_theme.dart`
-- `lib/screens/` — `SplashScreen`, `OnboardingScreen`, `AppShell`, `HomeScreen`, `LibraryScreen`, `PracticeScreen`, `WordDetailScreen`, `SettingsScreen`
+- `lib/screens/` — `SplashScreen`, `OnboardingScreen`, `LoginScreen`, `AppShell`, `HomeScreen`, `LibraryScreen`, `PracticeScreen`, `WordDetailScreen`, `SettingsScreen`
 - `lib/widgets/` — `LexivoLogo`, `OnboardingIllustration`, `WordCard`, `StatCard`, `AddWordSheet`, `ResponsiveContent`
-- `lib/models/` — `WordEntry`, `AppSettings`
-- `lib/services/` — `LexiconService`
+- `lib/models/` — `WordEntry`, `AppSettings`, `UserProfile`
+- `lib/services/` — `LexiconService`, `AuthService`
 - `assets/data/` — `words.json` starter dataset
 - `assets/images/` — image assets
 - `assets/icons/` — icon assets

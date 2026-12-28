@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
 import 'screens/app_shell.dart';
+import 'screens/login_screen.dart';
 import 'screens/onboarding_screen.dart';
 import 'screens/splash_screen.dart';
+import 'services/auth_service.dart';
 import 'services/lexicon_service.dart';
 import 'theme/lexivo_theme.dart';
 
@@ -15,16 +17,22 @@ class LexivoApp extends StatefulWidget {
   const LexivoApp({
     super.key,
     this.service,
+    this.authService,
     this.showSplash = true,
     this.showOnboarding,
+    this.showLogin,
     this.splashDuration = const Duration(milliseconds: 1400),
   });
 
   final LexiconService? service;
+  final AuthService? authService;
   final bool showSplash;
 
   /// If null, follows `service.settings.hasCompletedOnboarding`.
   final bool? showOnboarding;
+
+  /// If null, follows `!authService.isSignedIn`.
+  final bool? showLogin;
   final Duration splashDuration;
 
   @override
@@ -34,6 +42,8 @@ class LexivoApp extends StatefulWidget {
 class _LexivoAppState extends State<LexivoApp> {
   late final LexiconService _service;
   late final bool _ownsService;
+  late final AuthService _authService;
+  late final bool _ownsAuthService;
   late bool _splashElapsed;
 
   @override
@@ -41,6 +51,8 @@ class _LexivoAppState extends State<LexivoApp> {
     super.initState();
     _ownsService = widget.service == null;
     _service = widget.service ?? LexiconService();
+    _ownsAuthService = widget.authService == null;
+    _authService = widget.authService ?? AuthService();
     _splashElapsed = !widget.showSplash;
     if (!_service.isLoaded) {
       _service.initialize();
@@ -51,6 +63,9 @@ class _LexivoAppState extends State<LexivoApp> {
   void dispose() {
     if (_ownsService) {
       _service.dispose();
+    }
+    if (_ownsAuthService) {
+      _authService.dispose();
     }
     super.dispose();
   }
@@ -63,7 +78,7 @@ class _LexivoAppState extends State<LexivoApp> {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: _service,
+      listenable: Listenable.merge([_service, _authService]),
       builder: (context, _) {
         final accent = _service.settings.accent;
         return MaterialApp(
@@ -115,9 +130,18 @@ class _LexivoAppState extends State<LexivoApp> {
       );
     }
 
+    final shouldShowLogin = widget.showLogin ?? !_authService.isSignedIn;
+    if (shouldShowLogin) {
+      return LoginScreen(
+        key: const ValueKey('login'),
+        authService: _authService,
+      );
+    }
+
     return AppShell(
       key: const ValueKey('app_shell'),
       service: _service,
+      authService: _authService,
     );
   }
 }

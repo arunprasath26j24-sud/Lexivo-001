@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:lexivo/main.dart';
+import 'package:lexivo/screens/login_screen.dart';
 import 'package:lexivo/screens/onboarding_screen.dart';
 import 'package:lexivo/screens/splash_screen.dart';
+import 'package:lexivo/services/auth_service.dart';
 import 'package:lexivo/services/lexicon_service.dart';
 import 'package:lexivo/theme/lexivo_colors.dart';
 import 'package:lexivo/widgets/lexivo_logo.dart';
@@ -45,7 +47,7 @@ void main() {
     expect(find.text('Learn a richer word every day'), findsOneWidget);
   });
 
-  testWidgets('Onboarding supports Next, Back, Skip, and Get Started',
+  testWidgets('Onboarding navigates and transitions to Login screen',
       (WidgetTester tester) async {
     tester.view.physicalSize = const Size(420, 900);
     tester.view.devicePixelRatio = 1.0;
@@ -69,7 +71,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('1 / 4'), findsOneWidget);
 
-    // Jump straight to slide 4 via dot indicator.
     await tester.tap(find.bySemanticsLabel('Go to slide 4'));
     await tester.pumpAndSettle();
     expect(find.text('4 / 4'), findsOneWidget);
@@ -79,10 +80,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(service.settings.hasCompletedOnboarding, isTrue);
-    expect(find.text('WORD OF THE DAY'), findsOneWidget);
+    expect(find.byType(LoginScreen), findsOneWidget);
+    expect(find.text('Welcome back'), findsOneWidget);
   });
 
-  testWidgets('Onboarding Skip completes onboarding immediately',
+  testWidgets('Login validates fields, toggles password, and signs in with demo',
       (WidgetTester tester) async {
     tester.view.physicalSize = const Size(420, 900);
     tester.view.devicePixelRatio = 1.0;
@@ -90,16 +92,124 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     final service = await createLoadedService(tester);
+    final authService = AuthService();
+    service.completeOnboarding();
+
     await tester.pumpWidget(
-      LexivoApp(service: service, showSplash: false),
+      LexivoApp(
+        service: service,
+        authService: authService,
+        showSplash: false,
+      ),
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Skip'));
+    // Empty submit triggers validation errors.
+    await tester.tap(find.widgetWithText(FilledButton, 'Sign In'));
+    await tester.pumpAndSettle();
+    expect(find.text('Please enter your email address.'), findsOneWidget);
+    expect(find.text('Please enter your password.'), findsOneWidget);
+
+    // Invalid email + short password trigger specific validation.
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Email'),
+      'not-an-email',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Password'),
+      '123',
+    );
+    await tester.tap(find.widgetWithText(FilledButton, 'Sign In'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Enter a valid email address (e.g. name@example.com).'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('Password must be at least 6 characters.'),
+      findsOneWidget,
+    );
+
+    // Show / hide password toggle switches obscureText.
+    final passwordFieldFinder = find.descendant(
+      of: find.widgetWithText(TextFormField, 'Password'),
+      matching: find.byType(EditableText),
+    );
+    expect(tester.widget<EditableText>(passwordFieldFinder).obscureText, isTrue);
+    await tester.tap(find.byTooltip('Show password'));
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<EditableText>(passwordFieldFinder).obscureText,
+      isFalse,
+    );
+    await tester.tap(find.byTooltip('Hide password'));
+    await tester.pumpAndSettle();
+    expect(tester.widget<EditableText>(passwordFieldFinder).obscureText, isTrue);
+
+    // Wrong credentials show inline error banner.
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Email'),
+      'wrong@lexivo.app',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Password'),
+      'wrongpass',
+    );
+    await tester.tap(find.widgetWithText(FilledButton, 'Sign In'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Incorrect email or password. Try the demo account below.'),
+      findsOneWidget,
+    );
+
+    // Quick-fill demo credentials and sign in successfully.
+    await tester.tap(find.text('Fill demo'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Sign In'));
     await tester.pumpAndSettle();
 
-    expect(service.settings.hasCompletedOnboarding, isTrue);
+    expect(authService.isSignedIn, isTrue);
+    expect(authService.currentUser?.email, AuthService.demoEmail);
     expect(find.text('WORD OF THE DAY'), findsOneWidget);
+  });
+
+  testWidgets('Guest login opens app and Sign out returns to Login',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(420, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final service = await createLoadedService(tester);
+    final authService = AuthService();
+    service.completeOnboarding();
+
+    await tester.pumpWidget(
+      LexivoApp(
+        service: service,
+        authService: authService,
+        showSplash: false,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Continue as Guest'));
+    await tester.pumpAndSettle();
+
+    expect(authService.currentUser?.isGuest, isTrue);
+    expect(find.text('WORD OF THE DAY'), findsOneWidget);
+
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+    expect(find.text('Guest Learner'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Sign out'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Sign out'));
+    await tester.pumpAndSettle();
+
+    expect(authService.isSignedIn, isFalse);
+    expect(find.byType(LoginScreen), findsOneWidget);
   });
 
   testWidgets('Lexivo loads starter words and navigates across tabs',
@@ -111,7 +221,9 @@ void main() {
 
     final service = await createLoadedService(tester);
     service.completeOnboarding();
-    await tester.pumpWidget(LexivoApp(service: service, showSplash: false));
+    await tester.pumpWidget(
+      LexivoApp(service: service, showSplash: false, showLogin: false),
+    );
     await tester.pumpAndSettle();
 
     expect(find.byType(NavigationBar), findsOneWidget);
@@ -169,7 +281,9 @@ void main() {
 
     final service = await createLoadedService(tester);
     service.completeOnboarding();
-    await tester.pumpWidget(LexivoApp(service: service, showSplash: false));
+    await tester.pumpWidget(
+      LexivoApp(service: service, showSplash: false, showLogin: false),
+    );
     await tester.pumpAndSettle();
 
     expect(find.byType(NavigationRail), findsOneWidget);
@@ -186,7 +300,9 @@ void main() {
 
     final service = await createLoadedService(tester);
     service.completeOnboarding();
-    await tester.pumpWidget(LexivoApp(service: service, showSplash: false));
+    await tester.pumpWidget(
+      LexivoApp(service: service, showSplash: false, showLogin: false),
+    );
     await tester.pumpAndSettle();
 
     final initialCount = service.totalCount;

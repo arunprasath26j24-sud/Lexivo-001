@@ -1,0 +1,165 @@
+import 'package:flutter/foundation.dart';
+
+import '../models/user_profile.dart';
+
+class AuthResult {
+  const AuthResult._({
+    required this.success,
+    this.errorMessage,
+  });
+
+  const AuthResult.success() : this._(success: true);
+
+  const AuthResult.failure(String message)
+      : this._(success: false, errorMessage: message);
+
+  final bool success;
+  final String? errorMessage;
+}
+
+class _StoredAccount {
+  _StoredAccount({
+    required this.email,
+    required this.password,
+    required this.displayName,
+  });
+
+  final String email;
+  String password;
+  final String displayName;
+}
+
+/// Manages local authentication state for Lexivo.
+class AuthService extends ChangeNotifier {
+  static const String demoEmail = 'demo@lexivo.app';
+  static const String demoPassword = 'Lexivo123';
+
+  static final RegExp emailPattern =
+      RegExp(r'^[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}$');
+
+  final Map<String, _StoredAccount> _accounts = {
+    demoEmail: _StoredAccount(
+      email: demoEmail,
+      password: demoPassword,
+      displayName: 'Alex Rivera',
+    ),
+  };
+
+  UserProfile? _currentUser;
+  bool _rememberMe = true;
+  String _lastEmail = '';
+
+  UserProfile? get currentUser => _currentUser;
+  bool get isSignedIn => _currentUser != null;
+  bool get rememberMe => _rememberMe;
+  String get lastEmail => _lastEmail;
+
+  static String? validateEmail(String? value) {
+    final trimmed = value?.trim() ?? '';
+    if (trimmed.isEmpty) return 'Please enter your email address.';
+    if (!emailPattern.hasMatch(trimmed)) {
+      return 'Enter a valid email address (e.g. name@example.com).';
+    }
+    return null;
+  }
+
+  static String? validatePassword(String? value) {
+    final text = value ?? '';
+    if (text.isEmpty) return 'Please enter your password.';
+    if (text.length < 6) return 'Password must be at least 6 characters.';
+    return null;
+  }
+
+  void setRememberMe(bool value) {
+    if (_rememberMe == value) return;
+    _rememberMe = value;
+    notifyListeners();
+  }
+
+  Future<AuthResult> signIn({
+    required String email,
+    required String password,
+    bool rememberMe = true,
+  }) async {
+    final normalizedEmail = email.trim().toLowerCase();
+    final emailError = validateEmail(normalizedEmail);
+    if (emailError != null) return AuthResult.failure(emailError);
+
+    final passwordError = validatePassword(password);
+    if (passwordError != null) return AuthResult.failure(passwordError);
+
+    final account = _accounts[normalizedEmail];
+    if (account == null || account.password != password) {
+      return const AuthResult.failure(
+        'Incorrect email or password. Try the demo account below.',
+      );
+    }
+
+    _rememberMe = rememberMe;
+    _lastEmail = rememberMe ? account.email : '';
+    _currentUser = UserProfile(
+      email: account.email,
+      displayName: account.displayName,
+    );
+    notifyListeners();
+    return const AuthResult.success();
+  }
+
+  AuthResult registerAccount({
+    required String displayName,
+    required String email,
+    required String password,
+  }) {
+    final normalizedEmail = email.trim().toLowerCase();
+    final trimmedName = displayName.trim();
+    if (trimmedName.isEmpty) {
+      return const AuthResult.failure('Please enter your name.');
+    }
+    final emailError = validateEmail(normalizedEmail);
+    if (emailError != null) return AuthResult.failure(emailError);
+
+    final passwordError = validatePassword(password);
+    if (passwordError != null) return AuthResult.failure(passwordError);
+
+    if (_accounts.containsKey(normalizedEmail)) {
+      return const AuthResult.failure(
+        'An account with this email already exists.',
+      );
+    }
+
+    _accounts[normalizedEmail] = _StoredAccount(
+      email: normalizedEmail,
+      password: password,
+      displayName: trimmedName,
+    );
+    _lastEmail = normalizedEmail;
+    _currentUser = UserProfile(
+      email: normalizedEmail,
+      displayName: trimmedName,
+    );
+    notifyListeners();
+    return const AuthResult.success();
+  }
+
+  AuthResult requestPasswordReset(String email) {
+    final normalizedEmail = email.trim().toLowerCase();
+    final emailError = validateEmail(normalizedEmail);
+    if (emailError != null) return AuthResult.failure(emailError);
+    return const AuthResult.success();
+  }
+
+  void continueAsGuest() {
+    _currentUser = const UserProfile(
+      email: 'guest@local',
+      displayName: 'Guest Learner',
+      isGuest: true,
+    );
+    notifyListeners();
+  }
+
+  void signOut() {
+    if (_currentUser == null) return;
+    _currentUser = null;
+    notifyListeners();
+  }
+}

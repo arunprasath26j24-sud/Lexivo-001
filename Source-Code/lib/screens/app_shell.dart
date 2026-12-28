@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../services/auth_service.dart';
 import '../services/lexicon_service.dart';
 import '../theme/lexivo_spacing.dart';
 import '../widgets/add_word_sheet.dart';
@@ -13,9 +14,11 @@ class AppShell extends StatefulWidget {
   const AppShell({
     super.key,
     required this.service,
+    required this.authService,
   });
 
   final LexiconService service;
+  final AuthService authService;
 
   @override
   State<AppShell> createState() => _AppShellState();
@@ -79,7 +82,10 @@ class _AppShellState extends State<AppShell> {
         service: widget.service,
         onAddWord: _openAddWordSheet,
       ),
-      SettingsScreen(service: widget.service),
+      SettingsScreen(
+        service: widget.service,
+        authService: widget.authService,
+      ),
     ];
 
     return LayoutBuilder(

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../services/auth_service.dart';
 import '../services/lexicon_service.dart';
 import '../theme/lexivo_colors.dart';
 import '../theme/lexivo_spacing.dart';
@@ -12,9 +13,37 @@ class SettingsScreen extends StatelessWidget {
   const SettingsScreen({
     super.key,
     required this.service,
+    required this.authService,
   });
 
   final LexiconService service;
+  final AuthService authService;
+
+  Future<void> _confirmSignOut(BuildContext context) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Sign out?'),
+        content: const Text(
+          'You will return to the Lexivo sign-in screen. Your lexicon stays ready for when you return.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Sign out'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true && context.mounted) {
+      authService.signOut();
+    }
+  }
 
   Future<void> _confirmReset(BuildContext context) async {
     final confirmed = await showDialog<bool>(
@@ -54,14 +83,48 @@ class SettingsScreen extends StatelessWidget {
     final scheme = theme.colorScheme;
 
     return ListenableBuilder(
-      listenable: service,
+      listenable: Listenable.merge([service, authService]),
       builder: (context, _) {
         final settings = service.settings;
+        final user = authService.currentUser;
         return ResponsiveContent(
           maxWidth: LexivoBreakpoints.maxReadingWidth,
           child: ListView(
             padding: const EdgeInsets.all(LexivoSpacing.md),
             children: [
+              if (user != null) ...[
+                Text(
+                  'ACCOUNT',
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: scheme.primary,
+                    letterSpacing: 1.0,
+                  ),
+                ),
+                const SizedBox(height: LexivoSpacing.xs),
+                Card(
+                  child: ListTile(
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: LexivoSpacing.md,
+                      vertical: LexivoSpacing.xs,
+                    ),
+                    leading: CircleAvatar(
+                      backgroundColor: scheme.primaryContainer,
+                      foregroundColor: scheme.onPrimaryContainer,
+                      child: Text(user.initials),
+                    ),
+                    title: Text(user.displayName),
+                    subtitle: Text(
+                      user.isGuest ? 'Guest session' : user.email,
+                    ),
+                    trailing: OutlinedButton.icon(
+                      onPressed: () => _confirmSignOut(context),
+                      icon: const Icon(Icons.logout, size: 18),
+                      label: const Text('Sign out'),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: LexivoSpacing.xl),
+              ],
               Text(
                 'APPEARANCE',
                 style: theme.textTheme.labelSmall?.copyWith(
