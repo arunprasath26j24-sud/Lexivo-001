@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import '../models/app_settings.dart';
 import '../models/word_entry.dart';
 import '../theme/lexivo_colors.dart';
+import 'local_storage_service.dart';
 
 enum LibraryFilter { all, saved, mastered, learning }
 
@@ -22,6 +23,21 @@ class QuizAttempt {
   final DateTime completedAt;
 
   int get percent => total == 0 ? 0 : ((correct / total) * 100).round();
+
+  Map<String, dynamic> toJson() => {
+        'correct': correct,
+        'total': total,
+        'completedAt': completedAt.toIso8601String(),
+      };
+
+  factory QuizAttempt.fromJson(Map<String, dynamic> json) {
+    return QuizAttempt(
+      correct: (json['correct'] as num?)?.toInt() ?? 0,
+      total: (json['total'] as num?)?.toInt() ?? 0,
+      completedAt: DateTime.tryParse(json['completedAt'] as String? ?? '') ??
+          DateTime.now(),
+    );
+  }
 }
 
 enum LearningActivityType {
@@ -53,10 +69,42 @@ class LearningHistoryEntry {
   final String subtitle;
   final DateTime timestamp;
   final String? wordId;
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'type': type.name,
+        'title': title,
+        'subtitle': subtitle,
+        'timestamp': timestamp.toIso8601String(),
+        'wordId': wordId,
+      };
+
+  factory LearningHistoryEntry.fromJson(Map<String, dynamic> json) {
+    final typeName = json['type'] as String?;
+    final type = LearningActivityType.values.firstWhere(
+      (t) => t.name == typeName,
+      orElse: () => LearningActivityType.wordStudied,
+    );
+    return LearningHistoryEntry(
+      id: json['id'] as String? ?? '',
+      type: type,
+      title: json['title'] as String? ?? '',
+      subtitle: json['subtitle'] as String? ?? '',
+      timestamp: DateTime.tryParse(json['timestamp'] as String? ?? '') ??
+          DateTime.now(),
+      wordId: json['wordId'] as String?,
+    );
+  }
 }
 
 class LexiconService extends ChangeNotifier {
+  LexiconService({LocalStorageService? storage})
+      : _storage = storage ?? LocalStorageService();
+
   static const String seedAssetPath = 'assets/data/words.json';
+
+  final LocalStorageService _storage;
+  bool _suppressPersist = false;
 
   static const List<String> partsOfSpeech = [
     'Noun',
@@ -243,31 +291,164 @@ class LexiconService extends ChangeNotifier {
   }
 
   Future<void> initialize() async {
+    _suppressPersist = true;
     try {
-      final raw = await rootBundle.loadString(seedAssetPath);
-      final decoded = jsonDecode(raw) as List<dynamic>;
-      _words
-        ..clear()
-        ..addAll(
-          decoded.map(
-            (item) => WordEntry.fromJson(item as Map<String, dynamic>),
-          ),
-        );
-      _loadError = null;
+      final saved = await _storage.loadState();
+      if (saved != null && _hydrateFromJson(saved)) {
+        _loadError = null;
+      } else {
+        await _loadSeedWords();
+      }
     } catch (e) {
       _loadError = 'Failed to load starter lexicon: $e';
     } finally {
+      _suppressPersist = false;
       _isLoaded = true;
       notifyListeners();
     }
   }
 
+  Future<void> _loadSeedWords() async {
+    final raw = await rootBundle.loadString(seedAssetPath);
+    final decoded = jsonDecode(raw) as List<dynamic>;
+    _words
+      ..clear()
+      ..addAll(
+        decoded.map(
+          (item) => WordEntry.fromJson(item as Map<String, dynamic>),
+        ),
+      );
+    _loadError = null;
+  }
+
+  bool _hydrateFromJson(Map<String, dynamic> json) {
+    final rawWords = json['words'];
+    if (rawWords is! List || rawWords.isEmpty) return false;
+
+    _words
+      ..clear()
+      ..addAll(
+        rawWords
+            .whereType<Map<String, dynamic>>()
+            .map(WordEntry.fromJson),
+      );
+
+    final rawSettings = json['settings'];
+    if (rawSettings is Map<String, dynamic>) {
+      _settings = AppSettings.fromJson(rawSettings);
+    }
+
+    final rawSearches = json['recentSearches'];
+    if (rawSearches is List) {
+      _recentSearches
+        ..clear()
+        ..addAll(rawSearches.map((e) => e.toString()));
+    }
+
+    final rawRevisited = json['recentlyRevisitedIds'];
+    if (rawRevisited is List) {
+      _recentlyRevisitedIds
+        ..clear()
+        ..addAll(rawRevisited.map((e) => e.toString()));
+    }
+
+    final rawChallengeDone = json['dailyChallengeCompletedIds'];
+    if (rawChallengeDone is List) {
+      _dailyChallengeCompletedIds
+        ..clear()
+        ..addAll(rawChallengeDone.map((e) => e.toString()));
+    }
+
+    final rawQuizHistory = json['quizHistory'];
+    if (rawQuizHistory is List) {
+      _quizHistory
+        ..clear()
+        ..addAll(
+          rawQuizHistory
+              .whereType<Map<String, dynamic>>()
+              .map(QuizAttempt.fromJson),
+        );
+    }
+
+    final rawHistory = json['learningHistory'];
+    if (rawHistory is List) {
+      _learningHistory
+        ..clear()
+        ..addAll(
+          rawHistory
+              .whereType<Map<String, dynamic>>()
+              .map(LearningHistoryEntry.fromJson),
+        );
+    }
+
+    _reviewedToday = (json['reviewedToday'] as num?)?.toInt() ?? 0;
+    _dailyWordIndex = (json['dailyWordIndex'] as num?)?.toInt() ?? 0;
+    _dailyChallengeOffset =
+        (json['dailyChallengeOffset'] as num?)?.toInt() ?? 0;
+    _quizzesCompleted = (json['quizzesCompleted'] as num?)?.toInt() ?? 0;
+    _quizBestScorePercent =
+        (json['quizBestScorePercent'] as num?)?.toInt() ?? 0;
+    _quizCorrectTotal = (json['quizCorrectTotal'] as num?)?.toInt() ?? 0;
+    _quizAttemptedTotal = (json['quizAttemptedTotal'] as num?)?.toInt() ?? 0;
+    _idCounter = (json['idCounter'] as num?)?.toInt() ?? 100;
+    _historyCounter = (json['historyCounter'] as num?)?.toInt() ?? 0;
+    return true;
+  }
+
+  Map<String, dynamic> toSnapshotJson() => {
+        'words': _words.map((w) => w.toJson()).toList(growable: false),
+        'settings': _settings.toJson(),
+        'recentSearches': _recentSearches,
+        'recentlyRevisitedIds': _recentlyRevisitedIds,
+        'dailyChallengeCompletedIds': _dailyChallengeCompletedIds.toList(),
+        'quizHistory':
+            _quizHistory.map((q) => q.toJson()).toList(growable: false),
+        'learningHistory':
+            _learningHistory.map((h) => h.toJson()).toList(growable: false),
+        'reviewedToday': _reviewedToday,
+        'dailyWordIndex': _dailyWordIndex,
+        'dailyChallengeOffset': _dailyChallengeOffset,
+        'quizzesCompleted': _quizzesCompleted,
+        'quizBestScorePercent': _quizBestScorePercent,
+        'quizCorrectTotal': _quizCorrectTotal,
+        'quizAttemptedTotal': _quizAttemptedTotal,
+        'idCounter': _idCounter,
+        'historyCounter': _historyCounter,
+      };
+
+  /// Persists the current state snapshot to local storage.
+  Future<bool> persist() => _storage.saveState(toSnapshotJson());
+
+  @override
+  void notifyListeners() {
+    super.notifyListeners();
+    if (_isLoaded && !_suppressPersist) {
+      persist();
+    }
+  }
+
   Future<void> resetToSeed() async {
-    _reviewedToday = 0;
-    _dailyWordIndex = 0;
-    _dailyChallengeOffset = 0;
-    _dailyChallengeCompletedIds.clear();
-    await initialize();
+    _suppressPersist = true;
+    try {
+      await _storage.clearState();
+      _reviewedToday = 0;
+      _dailyWordIndex = 0;
+      _dailyChallengeOffset = 0;
+      _dailyChallengeCompletedIds.clear();
+      _recentlyRevisitedIds.clear();
+      _recentSearches.clear();
+      _quizHistory.clear();
+      _learningHistory.clear();
+      _quizzesCompleted = 0;
+      _quizBestScorePercent = 0;
+      _quizCorrectTotal = 0;
+      _quizAttemptedTotal = 0;
+      await _loadSeedWords();
+    } finally {
+      _suppressPersist = false;
+      _isLoaded = true;
+      notifyListeners();
+    }
   }
 
   WordEntry? findById(String id) {

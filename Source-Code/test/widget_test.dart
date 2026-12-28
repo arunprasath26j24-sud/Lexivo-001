@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:lexivo/main.dart';
 import 'package:lexivo/models/word_entry.dart';
@@ -23,6 +24,10 @@ import 'package:lexivo/widgets/lexivo_logo.dart';
 import 'package:lexivo/widgets/vocabulary_flashcard.dart';
 
 void main() {
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+  });
+
   Future<LexiconService> createLoadedService(WidgetTester tester) async {
     final service = LexiconService();
     await tester.runAsync(service.initialize);
@@ -1136,5 +1141,44 @@ void main() {
     await tester.tap(find.text('Auto-play pronunciation'));
     await tester.pumpAndSettle();
     expect(service.settings.autoPronounceEnabled, isTrue);
+  });
+
+  testWidgets('Local persistence restores bookmarks, history, progress, and settings',
+      (WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues({});
+
+    // Session 1: make changes across bookmarks, words, history, quizzes, settings.
+    final firstSession = await createLoadedService(tester);
+    firstSession.setSaved('w2', true);
+    firstSession.addWord(
+      term: 'Clarity',
+      phonetic: '/ˈklær.ɪ.ti/',
+      partOfSpeech: 'Noun',
+      definition: 'The quality of being coherent and intelligible.',
+      example: 'Write with clarity so every reader follows along.',
+      category: LexivoCategory.communication,
+    );
+    firstSession.markRevisited('w2');
+    firstSession.recordQuizResult(correct: 4, total: 5);
+    firstSession.setThemeMode(ThemeMode.dark);
+    firstSession.setDailyGoal(12);
+    firstSession.setWeeklySummaryEnabled(true);
+    await tester.runAsync(firstSession.persist);
+    firstSession.dispose();
+
+    // Session 2: simulate app restart with a brand-new LexiconService.
+    final restarted = LexiconService();
+    await tester.runAsync(restarted.initialize);
+
+    expect(restarted.findById('w2')?.isSaved, isTrue);
+    expect(restarted.words.any((w) => w.term == 'Clarity'), isTrue);
+    expect(restarted.learningHistory, isNotEmpty);
+    expect(restarted.quizzesCompleted, 1);
+    expect(restarted.quizCorrectTotal, 4);
+    expect(restarted.quizAttemptedTotal, 5);
+    expect(restarted.settings.themeMode, ThemeMode.dark);
+    expect(restarted.settings.dailyGoal, 12);
+    expect(restarted.settings.weeklySummaryEnabled, isTrue);
+    restarted.dispose();
   });
 }

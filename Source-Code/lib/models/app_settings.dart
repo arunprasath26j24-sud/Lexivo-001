@@ -77,4 +77,47 @@ class AppSettings {
       soundVolume: soundVolume ?? this.soundVolume,
     );
   }
+
+  Map<String, dynamic> toJson() => {
+        'themeMode': themeMode.name,
+        'dailyGoal': dailyGoal,
+        'accent': accent.name,
+        'hasCompletedOnboarding': hasCompletedOnboarding,
+        'dailyRemindersEnabled': dailyRemindersEnabled,
+        'reminderHour': reminderHour,
+        'reminderMinute': reminderMinute,
+        'streakAlertsEnabled': streakAlertsEnabled,
+        'weeklySummaryEnabled': weeklySummaryEnabled,
+        'soundEffectsEnabled': soundEffectsEnabled,
+        'autoPronounceEnabled': autoPronounceEnabled,
+        'soundVolume': soundVolume,
+      };
+
+  factory AppSettings.fromJson(Map<String, dynamic> json) {
+    final themeName = json['themeMode'] as String?;
+    final themeMode = ThemeMode.values.firstWhere(
+      (m) => m.name == themeName,
+      orElse: () => ThemeMode.system,
+    );
+    final accentName = json['accent'] as String?;
+    final accent = LexivoAccent.values.firstWhere(
+      (a) => a.name == accentName,
+      orElse: () => LexivoAccent.indigo,
+    );
+    return AppSettings(
+      themeMode: themeMode,
+      dailyGoal: (json['dailyGoal'] as num?)?.toInt() ?? 5,
+      accent: accent,
+      hasCompletedOnboarding: json['hasCompletedOnboarding'] as bool? ?? false,
+      dailyRemindersEnabled: json['dailyRemindersEnabled'] as bool? ?? true,
+      reminderHour: (json['reminderHour'] as num?)?.toInt() ?? 19,
+      reminderMinute: (json['reminderMinute'] as num?)?.toInt() ?? 0,
+      streakAlertsEnabled: json['streakAlertsEnabled'] as bool? ?? true,
+      weeklySummaryEnabled: json['weeklySummaryEnabled'] as bool? ?? false,
+      soundEffectsEnabled: json['soundEffectsEnabled'] as bool? ?? true,
+      autoPronounceEnabled: json['autoPronounceEnabled'] as bool? ?? false,
+      soundVolume: ((json['soundVolume'] as num?)?.toDouble() ?? 0.8)
+          .clamp(0.0, 1.0),
+    );
+  }
 }

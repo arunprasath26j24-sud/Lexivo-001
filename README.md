@@ -15,7 +15,7 @@ Common-Template/
 │   │   ├── main.dart         # App entry point, theme wiring, bootstrap
 │   │   ├── models/           # Data models (WordEntry, WordExample, LexivoCategory, AppSettings, UserProfile)
 │   │   ├── screens/          # Splash, Onboarding, Login, Register, Search, SavedWords, Quiz, FillInBlanks, DailyChallenge, LearningProgress, LearningHistory, Profile, AppShell, Home, Library, Practice, WordDetail, Settings
-│   │   ├── services/         # LexiconService (search, history, CRUD), AuthService
+│   │   ├── services/         # LexiconService (search, history, CRUD, persistence), AuthService, LocalStorageService
 │   │   ├── theme/            # Design system tokens (colors, spacing, typography, theme)
 │   │   └── widgets/          # Reusable UI (LexivoLogo, OnboardingIllustration, VocabularyFlashcard, WordCard, StatCard, AddWordSheet, ResponsiveContent)
 │   ├── test/widget_test.dart # Widget tests for core flows and responsive layout
@@ -54,6 +54,7 @@ Common-Template/
 - **Learning History (`lib/screens/learning_history_screen.dart`)** — Chronological timeline of previously studied words, reviewed flashcards, completed quizzes, Fill in the Blanks runs, and Daily Challenge completions, with live search, activity-type filter chips, tap-to-revisit navigation, swipe-to-delete, and **Clear history** confirmation.
 - **User Profile (`lib/screens/profile_screen.dart`)** — Displays personal information (avatar, display name, email, account type, learning focus, bio) with a live **Edit Profile** dialog, **learning statistics** (words learned, saved words, quizzes done, accuracy, daily goal & mastery summary), and working **account options** (Progress, History, Saved Words, Replay Onboarding, Sign out).
 - **Settings (`lib/screens/settings_screen.dart`)** — Complete application settings covering **account settings** (User Profile link, validated Change password dialog for registered accounts, Sign out confirmation), **theme selection** (System / Light / Dark + Indigo / Teal / Rose / Amber accents), **notification preferences** (Daily reminders toggle, reminder `TimePicker`, Streak & quiz alerts, Weekly summary), **sound controls** (Sound effects, Auto-play pronunciation, Playback volume slider), adjustable daily review goal, learning history link, reset starter lexicon, splash/onboarding replays, and About dialog.
+- **Local Data Persistence (`lib/services/local_storage_service.dart`)** — Automatic offline-first JSON snapshot persistence via `shared_preferences` so **bookmarked words**, custom words, edits, difficulty ratings, **learning history**, **quiz progress & accuracy stats**, daily challenge state, recent searches, and app settings remain saved across app restarts on Android and Web.
 
 ## Running Locally
 
