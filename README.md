@@ -14,7 +14,7 @@ Common-Template/
 │   ├── lib/
 │   │   ├── main.dart         # App entry point, theme wiring, bootstrap
 │   │   ├── models/           # Data models (WordEntry, WordExample, LexivoCategory, AppSettings, UserProfile)
-│   │   ├── screens/          # Splash, Onboarding, Login, Register, Search, Bookmarks, AppShell, Home, Library, Practice, WordDetail, Settings
+│   │   ├── screens/          # Splash, Onboarding, Login, Register, Search, SavedWords, AppShell, Home, Library, Practice, WordDetail, Settings
 │   │   ├── services/         # LexiconService (search, history, CRUD), AuthService
 │   │   ├── theme/            # Design system tokens (colors, spacing, typography, theme)
 │   │   └── widgets/          # Reusable UI (LexivoLogo, OnboardingIllustration, WordCard, StatCard, AddWordSheet, ResponsiveContent)
@@ -45,7 +45,7 @@ Common-Template/
 - **Word Details (`lib/screens/word_detail_screen.dart`)** — Rich word profile showing **meaning**, **simple explanation** for beginners, **pronunciation** (with quick copy button), **part of speech**, **word difficulty** meter (`Beginner` / `Intermediate` / `Advanced`) with live level switcher, numbered **examples & usage** sentences (each with a "Why it works" beginner explanation and Copy button), clickable synonym chips that launch instant search, Save & Mastered toggles, full-entry Copy, Edit sheet (with difficulty & simple explanation), and Delete confirmation.
 - **Vocabulary Examples (`assets/data/words.json`)** — Every starter vocabulary word includes a plain-English beginner explanation plus 2 relatable example sentences with simple usage notes (also shown on the back of Practice flashcards).
 - **Vocabulary Categories (`LexivoCategory`)** — 5 curated topic categories (**Daily life**, **Education**, **Business**, **Technology**, **Communication**) with distinct icons, colors, and live word counts on Home, filter chips in Library, category chips in Word Details, and a Category selector in Add/Edit Word.
-- **Bookmarks & Favourites (`lib/screens/bookmarks_screen.dart`)** — Dedicated saved-words screen accessible via the live-badged **Bookmarks** button in the top bar, featuring search inside favourites, category filter chips, A–Z sort, swipe-to-remove and button removal with **Undo**, **Clear all** confirmation with Undo, and a **Practice Saved** shortcut.
+- **Saved Words / Bookmarks (`lib/screens/saved_words_screen.dart`)** — Dedicated screen to view, search, filter (status: All / Learning / Mastered + category chips), sort (A–Z), manage (swipe or tap removal with **Undo**, **Clear all** with Undo), and **revisit** bookmarked vocabulary with a live stats summary header, **Revisit** next-word action, **Recently Revisited** history chips, and a **Practice Saved** shortcut.
 - **Flashcard Practice** — Deck filters (All, Learning, Saved), tap-to-flip gradient cards, Previous/Next navigation, Still Learning / Mastered grading, and session summary with restart.
 - **Settings** — Live System / Light / Dark theme mode switcher, live Indigo / Teal / Rose / Amber accent color selector, adjustable daily review goal, reset starter lexicon action, and About dialog.
 

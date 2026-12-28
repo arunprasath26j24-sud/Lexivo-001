@@ -641,31 +641,54 @@ void main() {
     final initialSaved = service.savedCount;
     expect(initialSaved, 4);
 
-    // Open BookmarksScreen from top AppBar badge button.
+    // Open SavedWordsScreen from top AppBar badge button.
     await tester.tap(find.byTooltip('Bookmarks'));
     await tester.pumpAndSettle();
     expect(find.byType(BookmarksScreen), findsOneWidget);
-    expect(find.text('Bookmarks (4)'), findsOneWidget);
+    expect(find.text('Saved Words (4)'), findsOneWidget);
+
+    // Search inside saved words works live.
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Search saved words...'),
+      'Synthesize',
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Synthesize'), findsWidgets);
+    expect(find.text('Ephemeral'), findsNothing);
+
+    await tester.tap(find.byTooltip('Clear search'));
+    await tester.pumpAndSettle();
+    expect(find.text('Ephemeral'), findsWidgets);
+
+    // Revisit opens Word Details and records revisit history.
+    await tester.tap(find.text('Revisit'));
+    await tester.pumpAndSettle();
+    expect(find.text('Word Details'), findsOneWidget);
+    expect(service.recentlyRevisitedSavedWords, isNotEmpty);
+
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    expect(find.text('RECENTLY REVISITED'), findsOneWidget);
 
     // Remove one bookmark and verify Undo restores it.
     await tester.tap(find.byTooltip('Remove bookmark').first);
     await tester.pumpAndSettle();
     expect(service.savedCount, 3);
-    expect(find.text('Bookmarks (3)'), findsOneWidget);
+    expect(find.text('Saved Words (3)'), findsOneWidget);
 
     await tester.tap(find.text('Undo'));
     await tester.pumpAndSettle();
     expect(service.savedCount, 4);
-    expect(find.text('Bookmarks (4)'), findsOneWidget);
+    expect(find.text('Saved Words (4)'), findsOneWidget);
 
-    // Clear all bookmarks with confirmation dialog.
-    await tester.tap(find.byTooltip('Clear all bookmarks'));
+    // Clear all saved words with confirmation dialog.
+    await tester.tap(find.byTooltip('Clear all saved words'));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Clear all'));
     await tester.pumpAndSettle();
 
     expect(service.savedCount, 0);
-    expect(find.text('No bookmarked words yet'), findsOneWidget);
+    expect(find.text('No saved words yet'), findsOneWidget);
 
     // Undo restores all cleared bookmarks.
     await tester.tap(find.text('Undo'));

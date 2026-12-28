@@ -22,6 +22,7 @@ class LexiconService extends ChangeNotifier {
 
   final List<WordEntry> _words = [];
   final List<String> _recentSearches = [];
+  final List<String> _recentlyRevisitedIds = [];
   AppSettings _settings = const AppSettings();
   bool _isLoaded = false;
   String? _loadError;
@@ -37,6 +38,16 @@ class LexiconService extends ChangeNotifier {
   List<WordEntry> get words => List.unmodifiable(_words);
   List<WordEntry> get savedWords =>
       _words.where((w) => w.isSaved).toList(growable: false);
+  List<WordEntry> get recentlyRevisitedSavedWords {
+    final result = <WordEntry>[];
+    for (final id in _recentlyRevisitedIds) {
+      final word = findById(id);
+      if (word != null && word.isSaved) {
+        result.add(word);
+      }
+    }
+    return result;
+  }
   List<String> get recentSearches => List.unmodifiable(_recentSearches);
   int get totalCount => _words.length;
   int get savedCount => _words.where((w) => w.isSaved).length;
@@ -316,6 +327,16 @@ class LexiconService extends ChangeNotifier {
       }
     }
     if (changed) notifyListeners();
+  }
+
+  void markRevisited(String id) {
+    if (findById(id) == null) return;
+    _recentlyRevisitedIds.remove(id);
+    _recentlyRevisitedIds.insert(0, id);
+    if (_recentlyRevisitedIds.length > 6) {
+      _recentlyRevisitedIds.removeLast();
+    }
+    notifyListeners();
   }
 
   void toggleMastered(String id) {
