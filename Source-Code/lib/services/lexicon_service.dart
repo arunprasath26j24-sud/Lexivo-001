@@ -28,12 +28,23 @@ class LexiconService extends ChangeNotifier {
   String? _loadError;
   int _reviewedToday = 0;
   int _dailyWordIndex = 0;
+  int _quizzesCompleted = 0;
+  int _quizBestScorePercent = 0;
+  int _quizCorrectTotal = 0;
+  int _quizAttemptedTotal = 0;
   int _idCounter = 100;
 
   bool get isLoaded => _isLoaded;
   String? get loadError => _loadError;
   AppSettings get settings => _settings;
   int get reviewedToday => _reviewedToday;
+  int get quizzesCompleted => _quizzesCompleted;
+  int get quizBestScorePercent => _quizBestScorePercent;
+  int get quizCorrectTotal => _quizCorrectTotal;
+  int get quizAttemptedTotal => _quizAttemptedTotal;
+  double get quizAccuracy => _quizAttemptedTotal == 0
+      ? 0
+      : (_quizCorrectTotal / _quizAttemptedTotal).clamp(0.0, 1.0);
 
   List<WordEntry> get words => List.unmodifiable(_words);
   List<WordEntry> get savedWords =>
@@ -357,6 +368,18 @@ class LexiconService extends ChangeNotifier {
     final current = _words[index];
     _words[index] = current.copyWith(isMastered: mastered);
     _reviewedToday += 1;
+    notifyListeners();
+  }
+
+  void recordQuizResult({required int correct, required int total}) {
+    if (total <= 0) return;
+    _quizzesCompleted += 1;
+    _quizCorrectTotal += correct;
+    _quizAttemptedTotal += total;
+    final percent = ((correct / total) * 100).round();
+    if (percent > _quizBestScorePercent) {
+      _quizBestScorePercent = percent;
+    }
     notifyListeners();
   }
 

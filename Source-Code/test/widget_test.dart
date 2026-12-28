@@ -6,6 +6,7 @@ import 'package:lexivo/models/word_entry.dart';
 import 'package:lexivo/screens/bookmarks_screen.dart';
 import 'package:lexivo/screens/login_screen.dart';
 import 'package:lexivo/screens/onboarding_screen.dart';
+import 'package:lexivo/screens/quiz_screen.dart';
 import 'package:lexivo/screens/register_screen.dart';
 import 'package:lexivo/screens/search_screen.dart';
 import 'package:lexivo/screens/splash_screen.dart';
@@ -694,5 +695,60 @@ void main() {
     await tester.tap(find.text('Undo'));
     await tester.pumpAndSettle();
     expect(service.savedCount, 4);
+  });
+
+  testWidgets('Vocabulary quiz shows 4 options, feedback, and results summary',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(420, 960);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final service = await createLoadedService(tester);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: QuizScreen(
+          service: service,
+          questionCount: 2,
+          deterministic: true,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // 4 options (A, B, C, D) visible.
+    expect(find.text('Question 1 of 2'), findsOneWidget);
+    expect(find.text('A'), findsOneWidget);
+    expect(find.text('B'), findsOneWidget);
+    expect(find.text('C'), findsOneWidget);
+    expect(find.text('D'), findsOneWidget);
+
+    // Deterministic mode places target as option A.
+    await tester.tap(find.text('A'));
+    await tester.pumpAndSettle();
+    expect(find.text('Correct! Great job.'), findsOneWidget);
+    expect(find.text('Score: 1'), findsOneWidget);
+
+    await tester.tap(find.text('Next Question'));
+    await tester.pumpAndSettle();
+    expect(find.text('Question 2 of 2'), findsOneWidget);
+
+    // Tap B (wrong option) to verify wrong-answer feedback.
+    await tester.tap(find.text('B'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Not quite'), findsOneWidget);
+
+    await tester.scrollUntilVisible(find.text('View Results'), 150);
+    await tester.tap(find.text('View Results'));
+    await tester.pumpAndSettle();
+    expect(find.text('You scored 1 out of 2 (50%)'), findsOneWidget);
+    expect(find.text('WORDS TO REVIEW'), findsOneWidget);
+    expect(service.quizzesCompleted, 1);
+
+    // Retake resets the quiz cleanly.
+    await tester.tap(find.text('Retake Quiz'));
+    await tester.pumpAndSettle();
+    expect(find.text('Question 1 of 2'), findsOneWidget);
+    expect(find.text('Score: 0'), findsOneWidget);
   });
 }

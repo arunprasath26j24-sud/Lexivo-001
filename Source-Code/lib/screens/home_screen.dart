@@ -8,6 +8,7 @@ import '../theme/lexivo_theme.dart';
 import '../widgets/responsive_layout.dart';
 import '../widgets/stat_card.dart';
 import '../widgets/word_card.dart';
+import 'quiz_screen.dart';
 import 'search_screen.dart';
 import 'word_detail_screen.dart';
 
@@ -498,6 +499,15 @@ class _HomeScreenState extends State<HomeScreen> {
                         onPressed: widget.onOpenPractice,
                         icon: const Icon(Icons.style_outlined),
                         label: const Text('Practice Flashcards'),
+                      ),
+                      FilledButton.tonalIcon(
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => QuizScreen(service: service),
+                          ),
+                        ),
+                        icon: const Icon(Icons.quiz_outlined),
+                        label: const Text('Take Quiz'),
                       ),
                       OutlinedButton.icon(
                         onPressed: widget.onAddWord,

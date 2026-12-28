@@ -5,6 +5,7 @@ import '../services/lexicon_service.dart';
 import '../theme/lexivo_spacing.dart';
 import '../theme/lexivo_theme.dart';
 import '../widgets/responsive_layout.dart';
+import 'quiz_screen.dart';
 
 class PracticeScreen extends StatefulWidget {
   const PracticeScreen({
@@ -130,7 +131,20 @@ class _PracticeScreenState extends State<PracticeScreen> {
                     }
                   },
                 ),
-                const SizedBox(height: LexivoSpacing.md),
+                const SizedBox(height: LexivoSpacing.xs),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton.icon(
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => QuizScreen(service: widget.service),
+                      ),
+                    ),
+                    icon: const Icon(Icons.quiz_outlined, size: 18),
+                    label: const Text('Take Quiz'),
+                  ),
+                ),
+                const SizedBox(height: LexivoSpacing.xs),
                 if (deck.isEmpty)
                   Expanded(
                     child: Center(

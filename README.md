@@ -14,7 +14,7 @@ Common-Template/
 │   ├── lib/
 │   │   ├── main.dart         # App entry point, theme wiring, bootstrap
 │   │   ├── models/           # Data models (WordEntry, WordExample, LexivoCategory, AppSettings, UserProfile)
-│   │   ├── screens/          # Splash, Onboarding, Login, Register, Search, SavedWords, AppShell, Home, Library, Practice, WordDetail, Settings
+│   │   ├── screens/          # Splash, Onboarding, Login, Register, Search, SavedWords, Quiz, AppShell, Home, Library, Practice, WordDetail, Settings
 │   │   ├── services/         # LexiconService (search, history, CRUD), AuthService
 │   │   ├── theme/            # Design system tokens (colors, spacing, typography, theme)
 │   │   └── widgets/          # Reusable UI (LexivoLogo, OnboardingIllustration, WordCard, StatCard, AddWordSheet, ResponsiveContent)
@@ -46,6 +46,7 @@ Common-Template/
 - **Vocabulary Examples (`assets/data/words.json`)** — Every starter vocabulary word includes a plain-English beginner explanation plus 2 relatable example sentences with simple usage notes (also shown on the back of Practice flashcards).
 - **Vocabulary Categories (`LexivoCategory`)** — 5 curated topic categories (**Daily life**, **Education**, **Business**, **Technology**, **Communication**) with distinct icons, colors, and live word counts on Home, filter chips in Library, category chips in Word Details, and a Category selector in Add/Edit Word.
 - **Saved Words / Bookmarks (`lib/screens/saved_words_screen.dart`)** — Dedicated screen to view, search, filter (status: All / Learning / Mastered + category chips), sort (A–Z), manage (swipe or tap removal with **Undo**, **Clear all** with Undo), and **revisit** bookmarked vocabulary with a live stats summary header, **Revisit** next-word action, **Recently Revisited** history chips, and a **Practice Saved** shortcut.
+- **Vocabulary Quiz (`lib/screens/quiz_screen.dart`)** — Interactive multiple-choice quiz with **4 options (A–D)** per question, two modes (**Word → Meaning** & **Meaning → Word**), instant right/wrong feedback banners with beginner explanations, live score & streak counters, quiz results summary with missed-word review links, and Retake support.
 - **Flashcard Practice** — Deck filters (All, Learning, Saved), tap-to-flip gradient cards, Previous/Next navigation, Still Learning / Mastered grading, and session summary with restart.
 - **Settings** — Live System / Light / Dark theme mode switcher, live Indigo / Teal / Rose / Amber accent color selector, adjustable daily review goal, reset starter lexicon action, and About dialog.
 
