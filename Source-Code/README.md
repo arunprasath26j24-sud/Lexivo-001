@@ -1,20 +1,24 @@
-# Source-Code/
+# Source-Code/ — Lexivo Flutter App
 
-The Flutter application lives here. All `flutter` commands run from this folder.
+The Lexivo Flutter application lives here. All `flutter` commands run from this directory.
+
+## Folders
+
+- `lib/screens/` — `AppShell`, `HomeScreen`, `LibraryScreen`, `PracticeScreen`, `WordDetailScreen`, `SettingsScreen`
+- `lib/widgets/` — `WordCard`, `StatCard`, `AddWordSheet`
+- `lib/models/` — `WordEntry`, `AppSettings`
+- `lib/services/` — `LexiconService`
+- `assets/data/` — `words.json` starter dataset
+- `assets/images/` — image assets
+- `assets/icons/` — icon assets
+
+## Commands
 
 ```powershell
-cd Source-Code
 flutter pub get
+flutter analyze
+flutter test
 flutter run -d chrome --web-port=8080
-flutter run            # Android device / emulator
+flutter run
 flutter build apk --release
 ```
-
-## Starting a new project here
-
-If this folder is empty, scaffold the app in place:
-
-```powershell
-flutter create . --project-name <your_app> --org com.example --platforms=android,web
-```
-

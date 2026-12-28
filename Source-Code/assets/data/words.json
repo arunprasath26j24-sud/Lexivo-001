@@ -1,0 +1,112 @@
+[
+  {
+    "id": "w1",
+    "term": "Ephemeral",
+    "phonetic": "/ɪˈfɛm.ər.əl/",
+    "partOfSpeech": "Adjective",
+    "definition": "Lasting for a very short time.",
+    "example": "Morning dew is ephemeral, vanishing soon after sunrise.",
+    "synonyms": ["fleeting", "transient", "brief", "momentary"],
+    "isSaved": true,
+    "isMastered": false
+  },
+  {
+    "id": "w2",
+    "term": "Lucid",
+    "phonetic": "/ˈluː.sɪd/",
+    "partOfSpeech": "Adjective",
+    "definition": "Expressed clearly and easy to understand.",
+    "example": "She gave a lucid explanation of the complex algorithm.",
+    "synonyms": ["clear", "intelligible", "coherent", "plain"],
+    "isSaved": false,
+    "isMastered": true
+  },
+  {
+    "id": "w3",
+    "term": "Resilient",
+    "phonetic": "/rɪˈzɪl.jənt/",
+    "partOfSpeech": "Adjective",
+    "definition": "Able to withstand or recover quickly from difficult conditions.",
+    "example": "A resilient team adapts calmly when requirements shift.",
+    "synonyms": ["adaptable", "tough", "buoyant", "hardy"],
+    "isSaved": true,
+    "isMastered": true
+  },
+  {
+    "id": "w4",
+    "term": "Pragmatic",
+    "phonetic": "/præɡˈmæt.ɪk/",
+    "partOfSpeech": "Adjective",
+    "definition": "Dealing with things sensibly and realistically based on practical considerations.",
+    "example": "We took a pragmatic approach and shipped the core workflow first.",
+    "synonyms": ["practical", "realistic", "sensible", "matter-of-fact"],
+    "isSaved": false,
+    "isMastered": false
+  },
+  {
+    "id": "w5",
+    "term": "Ubiquitous",
+    "phonetic": "/juːˈbɪk.wɪ.təs/",
+    "partOfSpeech": "Adjective",
+    "definition": "Present, appearing, or found everywhere.",
+    "example": "Smartphones have become ubiquitous in modern daily life.",
+    "synonyms": ["omnipresent", "pervasive", "universal", "widespread"],
+    "isSaved": false,
+    "isMastered": false
+  },
+  {
+    "id": "w6",
+    "term": "Eloquent",
+    "phonetic": "/ˈɛl.ə.kwənt/",
+    "partOfSpeech": "Adjective",
+    "definition": "Fluent or persuasive in speaking or writing.",
+    "example": "His eloquent remarks brought quiet focus to the room.",
+    "synonyms": ["articulate", "expressive", "persuasive", "fluent"],
+    "isSaved": true,
+    "isMastered": false
+  },
+  {
+    "id": "w7",
+    "term": "Mitigate",
+    "phonetic": "/ˈmɪt.ɪ.ɡeɪt/",
+    "partOfSpeech": "Verb",
+    "definition": "Make less severe, serious, or painful.",
+    "example": "Automated tests help mitigate regressions during refactors.",
+    "synonyms": ["alleviate", "reduce", "ease", "soften"],
+    "isSaved": false,
+    "isMastered": false
+  },
+  {
+    "id": "w8",
+    "term": "Catalyst",
+    "phonetic": "/ˈkæt.ə.lɪst/",
+    "partOfSpeech": "Noun",
+    "definition": "A person or thing that precipitates an event or positive change.",
+    "example": "Clear feedback acted as a catalyst for the redesign.",
+    "synonyms": ["spark", "stimulus", "trigger", "impetus"],
+    "isSaved": false,
+    "isMastered": false
+  },
+  {
+    "id": "w9",
+    "term": "Concise",
+    "phonetic": "/kənˈsaɪs/",
+    "partOfSpeech": "Adjective",
+    "definition": "Giving a lot of information clearly and in a few words.",
+    "example": "Keep commit messages concise and focused on intent.",
+    "synonyms": ["succinct", "brief", "compact", "terse"],
+    "isSaved": false,
+    "isMastered": true
+  },
+  {
+    "id": "w10",
+    "term": "Synthesize",
+    "phonetic": "/ˈsɪn.θə.saɪz/",
+    "partOfSpeech": "Verb",
+    "definition": "Combine a number of things into a coherent whole.",
+    "example": "Good notes synthesize ideas from multiple sources.",
+    "synonyms": ["combine", "integrate", "merge", "blend"],
+    "isSaved": true,
+    "isMastered": false
+  }
+]

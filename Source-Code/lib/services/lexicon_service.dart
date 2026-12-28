@@ -1,0 +1,195 @@
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../models/app_settings.dart';
+import '../models/word_entry.dart';
+
+enum LibraryFilter { all, saved, mastered, learning }
+
+class LexiconService extends ChangeNotifier {
+  static const String seedAssetPath = 'assets/data/words.json';
+
+  static const List<String> partsOfSpeech = [
+    'Noun',
+    'Verb',
+    'Adjective',
+    'Adverb',
+    'Phrase',
+  ];
+
+  final List<WordEntry> _words = [];
+  AppSettings _settings = const AppSettings();
+  bool _isLoaded = false;
+  String? _loadError;
+  int _reviewedToday = 0;
+  int _idCounter = 100;
+
+  bool get isLoaded => _isLoaded;
+  String? get loadError => _loadError;
+  AppSettings get settings => _settings;
+  int get reviewedToday => _reviewedToday;
+
+  List<WordEntry> get words => List.unmodifiable(_words);
+  int get totalCount => _words.length;
+  int get savedCount => _words.where((w) => w.isSaved).length;
+  int get masteredCount => _words.where((w) => w.isMastered).length;
+  int get learningCount => _words.where((w) => !w.isMastered).length;
+
+  WordEntry? get wordOfTheDay => _words.isEmpty ? null : _words.first;
+
+  double get dailyProgress {
+    if (_settings.dailyGoal <= 0) return 0;
+    return (_reviewedToday / _settings.dailyGoal).clamp(0.0, 1.0);
+  }
+
+  Future<void> initialize() async {
+    try {
+      final raw = await rootBundle.loadString(seedAssetPath);
+      final decoded = jsonDecode(raw) as List<dynamic>;
+      _words
+        ..clear()
+        ..addAll(
+          decoded.map(
+            (item) => WordEntry.fromJson(item as Map<String, dynamic>),
+          ),
+        );
+      _loadError = null;
+    } catch (e) {
+      _loadError = 'Failed to load starter lexicon: $e';
+    } finally {
+      _isLoaded = true;
+      notifyListeners();
+    }
+  }
+
+  Future<void> resetToSeed() async {
+    _reviewedToday = 0;
+    await initialize();
+  }
+
+  WordEntry? findById(String id) {
+    for (final word in _words) {
+      if (word.id == id) return word;
+    }
+    return null;
+  }
+
+  List<WordEntry> filterWords({
+    String query = '',
+    LibraryFilter filter = LibraryFilter.all,
+    String? partOfSpeech,
+  }) {
+    final normalizedQuery = query.trim().toLowerCase();
+    return _words.where((word) {
+      final matchesFilter = switch (filter) {
+        LibraryFilter.all => true,
+        LibraryFilter.saved => word.isSaved,
+        LibraryFilter.mastered => word.isMastered,
+        LibraryFilter.learning => !word.isMastered,
+      };
+      if (!matchesFilter) return false;
+
+      if (partOfSpeech != null &&
+          partOfSpeech.isNotEmpty &&
+          word.partOfSpeech != partOfSpeech) {
+        return false;
+      }
+
+      if (normalizedQuery.isEmpty) return true;
+      return word.term.toLowerCase().contains(normalizedQuery) ||
+          word.definition.toLowerCase().contains(normalizedQuery) ||
+          word.synonyms.any((s) => s.toLowerCase().contains(normalizedQuery));
+    }).toList(growable: false);
+  }
+
+  WordEntry addWord({
+    required String term,
+    required String phonetic,
+    required String partOfSpeech,
+    required String definition,
+    required String example,
+    List<String> synonyms = const [],
+  }) {
+    _idCounter += 1;
+    final entry = WordEntry(
+      id: 'custom_$_idCounter',
+      term: term.trim(),
+      phonetic: phonetic.trim(),
+      partOfSpeech: partOfSpeech,
+      definition: definition.trim(),
+      example: example.trim(),
+      synonyms: synonyms
+          .map((s) => s.trim())
+          .where((s) => s.isNotEmpty)
+          .toList(growable: false),
+    );
+    _words.insert(0, entry);
+    notifyListeners();
+    return entry;
+  }
+
+  void updateWord(WordEntry updated) {
+    final index = _words.indexWhere((w) => w.id == updated.id);
+    if (index == -1) return;
+    _words[index] = updated;
+    notifyListeners();
+  }
+
+  WordEntry? removeWord(String id) {
+    final index = _words.indexWhere((w) => w.id == id);
+    if (index == -1) return null;
+    final removed = _words.removeAt(index);
+    notifyListeners();
+    return removed;
+  }
+
+  void restoreWord(WordEntry entry, {int index = 0}) {
+    final clampedIndex = index.clamp(0, _words.length);
+    _words.insert(clampedIndex, entry);
+    notifyListeners();
+  }
+
+  void toggleSaved(String id) {
+    final index = _words.indexWhere((w) => w.id == id);
+    if (index == -1) return;
+    final current = _words[index];
+    _words[index] = current.copyWith(isSaved: !current.isSaved);
+    notifyListeners();
+  }
+
+  void toggleMastered(String id) {
+    final index = _words.indexWhere((w) => w.id == id);
+    if (index == -1) return;
+    final current = _words[index];
+    final nextMastered = !current.isMastered;
+    _words[index] = current.copyWith(isMastered: nextMastered);
+    if (nextMastered) {
+      _reviewedToday += 1;
+    }
+    notifyListeners();
+  }
+
+  void recordReview({required String id, required bool mastered}) {
+    final index = _words.indexWhere((w) => w.id == id);
+    if (index == -1) return;
+    final current = _words[index];
+    _words[index] = current.copyWith(isMastered: mastered);
+    _reviewedToday += 1;
+    notifyListeners();
+  }
+
+  void setThemeMode(ThemeMode mode) {
+    if (_settings.themeMode == mode) return;
+    _settings = _settings.copyWith(themeMode: mode);
+    notifyListeners();
+  }
+
+  void setDailyGoal(int goal) {
+    final clamped = goal.clamp(1, 50);
+    if (_settings.dailyGoal == clamped) return;
+    _settings = _settings.copyWith(dailyGoal: clamped);
+    notifyListeners();
+  }
+}
