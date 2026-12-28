@@ -27,6 +27,7 @@ class HomeScreen extends StatefulWidget {
   final void Function({
     LibraryFilter filter,
     String? partOfSpeech,
+    LexivoCategory? category,
     String query,
   }) onOpenLibrary;
   final VoidCallback onOpenPractice;
@@ -80,14 +81,25 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  IconData _categoryIcon(String pos) => switch (pos) {
-        'Noun' => Icons.category_outlined,
-        'Verb' => Icons.bolt_outlined,
-        'Adjective' => Icons.palette_outlined,
-        'Adverb' => Icons.speed_outlined,
-        'Phrase' => Icons.chat_bubble_outline,
-        _ => Icons.label_outline,
+  IconData _categoryIcon(LexivoCategory category) => switch (category) {
+        LexivoCategory.dailyLife => Icons.wb_sunny_outlined,
+        LexivoCategory.education => Icons.school_outlined,
+        LexivoCategory.business => Icons.business_center_outlined,
+        LexivoCategory.technology => Icons.memory_outlined,
+        LexivoCategory.communication => Icons.forum_outlined,
       };
+
+  Color _categoryColor(BuildContext context, LexivoCategory category) {
+    final scheme = Theme.of(context).colorScheme;
+    final semantics = context.lexivoColors;
+    return switch (category) {
+      LexivoCategory.dailyLife => semantics.warning,
+      LexivoCategory.education => semantics.info,
+      LexivoCategory.business => scheme.primary,
+      LexivoCategory.technology => semantics.success,
+      LexivoCategory.communication => scheme.tertiary,
+    };
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -304,22 +316,23 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   const SizedBox(height: LexivoSpacing.xs),
                   SizedBox(
-                    height: 92,
+                    height: 102,
                     child: ListView.separated(
                       scrollDirection: Axis.horizontal,
-                      itemCount: LexiconService.partsOfSpeech.length,
+                      itemCount: LexivoCategory.values.length,
                       separatorBuilder: (_, _) =>
                           const SizedBox(width: LexivoSpacing.sm),
                       itemBuilder: (context, index) {
-                        final pos = LexiconService.partsOfSpeech[index];
-                        final count = service.countByPartOfSpeech(pos);
+                        final category = LexivoCategory.values[index];
+                        final count = service.countByCategory(category);
                         return _CategoryTile(
-                          label: pos,
+                          label: category.label,
                           count: count,
-                          icon: _categoryIcon(pos),
+                          icon: _categoryIcon(category),
+                          accentColor: _categoryColor(context, category),
                           onTap: () => widget.onOpenLibrary(
                             filter: LibraryFilter.all,
-                            partOfSpeech: pos,
+                            category: category,
                             query: '',
                           ),
                         );
@@ -608,21 +621,22 @@ class _CategoryTile extends StatelessWidget {
     required this.label,
     required this.count,
     required this.icon,
+    required this.accentColor,
     required this.onTap,
   });
 
   final String label;
   final int count;
   final IconData icon;
+  final Color accentColor;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
 
     return SizedBox(
-      width: 122,
+      width: 146,
       child: Card(
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -636,11 +650,18 @@ class _CategoryTile extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Icon(icon, size: 20, color: scheme.primary),
+                    Container(
+                      padding: const EdgeInsets.all(6),
+                      decoration: BoxDecoration(
+                        color: accentColor.withValues(alpha: 0.14),
+                        borderRadius: LexivoRadii.smAll,
+                      ),
+                      child: Icon(icon, size: 18, color: accentColor),
+                    ),
                     Text(
-                      '$count',
-                      style: theme.textTheme.labelMedium?.copyWith(
-                        color: scheme.primary,
+                      '$count ${count == 1 ? 'word' : 'words'}',
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: accentColor,
                         fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),

@@ -476,15 +476,10 @@ void main() {
     // Return to Home and tap a category to filter Library.
     await tester.tap(find.text('Home'));
     await tester.pumpAndSettle();
-    await tester.tap(
-      find.descendant(
-        of: find.byType(ListView),
-        matching: find.text('Verb'),
-      ).first,
-    );
+    await tester.tap(find.text('Daily life').first);
     await tester.pumpAndSettle();
-    expect(find.text('Mitigate'), findsWidgets);
-    expect(find.text('Synthesize'), findsWidgets);
+    expect(find.text('Ephemeral'), findsWidgets);
+    expect(find.text('Resilient'), findsWidgets);
   });
 
   testWidgets('Search screen filters instantly, tracks history, and adds word',
@@ -605,5 +600,25 @@ void main() {
         expect(example.explanation.trim(), isNotEmpty);
       }
     }
+  });
+
+  testWidgets('All 5 vocabulary categories are populated and filterable',
+      (WidgetTester tester) async {
+    final service = await createLoadedService(tester);
+    for (final category in LexivoCategory.values) {
+      expect(
+        service.countByCategory(category),
+        greaterThanOrEqualTo(1),
+        reason: '${category.label} should have at least 1 word',
+      );
+    }
+
+    final businessWords =
+        service.filterWords(category: LexivoCategory.business);
+    expect(businessWords.map((w) => w.term), containsAll(['Pragmatic', 'Catalyst']));
+
+    final commWords =
+        service.filterWords(category: LexivoCategory.communication);
+    expect(commWords.map((w) => w.term), containsAll(['Eloquent', 'Concise']));
   });
 }

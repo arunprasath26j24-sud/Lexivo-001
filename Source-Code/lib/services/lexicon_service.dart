@@ -55,6 +55,9 @@ class LexiconService extends ChangeNotifier {
   int countByPartOfSpeech(String pos) =>
       _words.where((w) => w.partOfSpeech == pos).length;
 
+  int countByCategory(LexivoCategory category) =>
+      _words.where((w) => w.category == category).length;
+
   double get masteryRate {
     if (_words.isEmpty) return 0;
     return (masteredCount / _words.length).clamp(0.0, 1.0);
@@ -102,6 +105,7 @@ class LexiconService extends ChangeNotifier {
     String query = '',
     LibraryFilter filter = LibraryFilter.all,
     String? partOfSpeech,
+    LexivoCategory? category,
   }) {
     final normalizedQuery = query.trim().toLowerCase();
     return _words.where((word) {
@@ -119,11 +123,16 @@ class LexiconService extends ChangeNotifier {
         return false;
       }
 
+      if (category != null && word.category != category) {
+        return false;
+      }
+
       if (normalizedQuery.isEmpty) return true;
       return word.term.toLowerCase().contains(normalizedQuery) ||
           word.definition.toLowerCase().contains(normalizedQuery) ||
           word.example.toLowerCase().contains(normalizedQuery) ||
           word.partOfSpeech.toLowerCase().contains(normalizedQuery) ||
+          word.category.label.toLowerCase().contains(normalizedQuery) ||
           word.synonyms.any((s) => s.toLowerCase().contains(normalizedQuery));
     }).toList(growable: false);
   }
@@ -133,6 +142,7 @@ class LexiconService extends ChangeNotifier {
     String query = '',
     LibraryFilter filter = LibraryFilter.all,
     String? partOfSpeech,
+    LexivoCategory? category,
     bool sortAlphabetically = false,
   }) {
     final results = List<WordEntry>.from(
@@ -140,6 +150,7 @@ class LexiconService extends ChangeNotifier {
         query: query,
         filter: filter,
         partOfSpeech: partOfSpeech,
+        category: category,
       ),
     );
     final q = query.trim().toLowerCase();
@@ -202,6 +213,7 @@ class LexiconService extends ChangeNotifier {
     required String example,
     String simpleExplanation = '',
     WordDifficulty difficulty = WordDifficulty.intermediate,
+    LexivoCategory category = LexivoCategory.dailyLife,
     List<String> synonyms = const [],
   }) {
     _idCounter += 1;
@@ -224,6 +236,7 @@ class LexiconService extends ChangeNotifier {
               ),
             ],
       difficulty: difficulty,
+      category: category,
       synonyms: synonyms
           .map((s) => s.trim())
           .where((s) => s.isNotEmpty)

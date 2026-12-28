@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../models/word_entry.dart';
 import '../services/auth_service.dart';
 import '../services/lexicon_service.dart';
 import '../theme/lexivo_spacing.dart';
@@ -29,6 +30,7 @@ class _AppShellState extends State<AppShell> {
   int _selectedIndex = 0;
   LibraryFilter _libraryFilter = LibraryFilter.all;
   String? _libraryPartOfSpeech;
+  LexivoCategory? _libraryCategory;
   String _librarySearchQuery = '';
   int _librarySearchVersion = 0;
 
@@ -45,6 +47,7 @@ class _AppShellState extends State<AppShell> {
         required example,
         required simpleExplanation,
         required difficulty,
+        required category,
         required synonyms,
       }) {
         widget.service.addWord(
@@ -55,6 +58,7 @@ class _AppShellState extends State<AppShell> {
           example: example,
           simpleExplanation: simpleExplanation,
           difficulty: difficulty,
+          category: category,
           synonyms: synonyms,
         );
         ScaffoldMessenger.of(context).showSnackBar(
@@ -78,11 +82,13 @@ class _AppShellState extends State<AppShell> {
   void _openLibrary({
     LibraryFilter filter = LibraryFilter.all,
     String? partOfSpeech,
+    LexivoCategory? category,
     String query = '',
   }) {
     setState(() {
       _libraryFilter = filter;
       _libraryPartOfSpeech = partOfSpeech;
+      _libraryCategory = category;
       _librarySearchQuery = query;
       _librarySearchVersion += 1;
       _selectedIndex = 1;
@@ -107,6 +113,9 @@ class _AppShellState extends State<AppShell> {
         selectedPartOfSpeech: _libraryPartOfSpeech,
         onPartOfSpeechChanged: (pos) =>
             setState(() => _libraryPartOfSpeech = pos),
+        selectedCategory: _libraryCategory,
+        onCategoryChanged: (category) =>
+            setState(() => _libraryCategory = category),
         initialSearchQuery: _librarySearchQuery,
         searchQueryVersion: _librarySearchVersion,
         onAddWord: _openAddWordSheet,

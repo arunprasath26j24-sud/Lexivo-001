@@ -94,6 +94,7 @@ class _SearchScreenState extends State<SearchScreen> {
         required example,
         required simpleExplanation,
         required difficulty,
+        required category,
         required synonyms,
       }) {
         widget.service.addWord(
@@ -104,6 +105,7 @@ class _SearchScreenState extends State<SearchScreen> {
           example: example,
           simpleExplanation: simpleExplanation,
           difficulty: difficulty,
+          category: category,
           synonyms: synonyms,
         );
         ScaffoldMessenger.of(context).showSnackBar(

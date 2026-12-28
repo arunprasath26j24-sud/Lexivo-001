@@ -134,6 +134,7 @@ class WordDetailScreen extends StatelessWidget {
                     required example,
                     required simpleExplanation,
                     required difficulty,
+                    required category,
                     required synonyms,
                   }) {
                     final trimmedExample = example.trim();
@@ -168,6 +169,7 @@ class WordDetailScreen extends StatelessWidget {
                         simpleExplanation: trimmedExplanation,
                         examples: updatedExamples,
                         difficulty: difficulty,
+                        category: category,
                         synonyms: synonyms,
                       ),
                     );
@@ -227,6 +229,23 @@ class WordDetailScreen extends StatelessWidget {
                             ),
                             child: Text(
                               word.partOfSpeech,
+                              style: theme.textTheme.labelMedium?.copyWith(
+                                color: scheme.onPrimaryContainer,
+                              ),
+                            ),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: LexivoSpacing.sm,
+                              vertical: LexivoSpacing.xxs,
+                            ),
+                            decoration: BoxDecoration(
+                              color: scheme.onPrimaryContainer
+                                  .withValues(alpha: 0.12),
+                              borderRadius: LexivoRadii.pillAll,
+                            ),
+                            child: Text(
+                              word.category.label,
                               style: theme.textTheme.labelMedium?.copyWith(
                                 color: scheme.onPrimaryContainer,
                               ),

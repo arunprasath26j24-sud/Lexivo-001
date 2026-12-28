@@ -16,6 +16,8 @@ class LibraryScreen extends StatefulWidget {
     required this.onAddWord,
     this.selectedPartOfSpeech,
     this.onPartOfSpeechChanged,
+    this.selectedCategory,
+    this.onCategoryChanged,
     this.initialSearchQuery = '',
     this.searchQueryVersion = 0,
   });
@@ -26,6 +28,8 @@ class LibraryScreen extends StatefulWidget {
   final VoidCallback onAddWord;
   final String? selectedPartOfSpeech;
   final ValueChanged<String?>? onPartOfSpeechChanged;
+  final LexivoCategory? selectedCategory;
+  final ValueChanged<LexivoCategory?>? onCategoryChanged;
   final String initialSearchQuery;
   final int searchQueryVersion;
 
@@ -36,11 +40,17 @@ class LibraryScreen extends StatefulWidget {
 class _LibraryScreenState extends State<LibraryScreen> {
   late final TextEditingController _searchController;
   String? _localSelectedPos;
+  LexivoCategory? _localSelectedCategory;
 
   String? get _activePos =>
       widget.onPartOfSpeechChanged != null
           ? widget.selectedPartOfSpeech
           : _localSelectedPos;
+
+  LexivoCategory? get _activeCategory =>
+      widget.onCategoryChanged != null
+          ? widget.selectedCategory
+          : _localSelectedCategory;
 
   @override
   void initState() {
@@ -70,6 +80,14 @@ class _LibraryScreenState extends State<LibraryScreen> {
     }
   }
 
+  void _setCategory(LexivoCategory? category) {
+    if (widget.onCategoryChanged != null) {
+      widget.onCategoryChanged!(category);
+    } else {
+      setState(() => _localSelectedCategory = category);
+    }
+  }
+
   void _openWordDetail(String wordId) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
@@ -84,6 +102,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
   void _clearFilters() {
     _searchController.clear();
     _setPartOfSpeech(null);
+    _setCategory(null);
     widget.onFilterChanged(LibraryFilter.all);
     setState(() {});
   }
@@ -101,11 +120,13 @@ class _LibraryScreenState extends State<LibraryScreen> {
           query: query,
           filter: widget.filter,
           partOfSpeech: _activePos,
+          category: _activeCategory,
         );
 
         final hasActiveFilter = query.trim().isNotEmpty ||
             widget.filter != LibraryFilter.all ||
-            _activePos != null;
+            _activePos != null ||
+            _activeCategory != null;
 
         return LayoutBuilder(
           builder: (context, constraints) {
@@ -199,6 +220,19 @@ class _LibraryScreenState extends State<LibraryScreen> {
                       ),
                       child: Row(
                         children: [
+                          ...LexivoCategory.values.map(
+                            (category) => Padding(
+                              padding: const EdgeInsets.only(
+                                right: LexivoSpacing.xs,
+                              ),
+                              child: FilterChip(
+                                label: Text(category.label),
+                                selected: _activeCategory == category,
+                                onSelected: (selected) =>
+                                    _setCategory(selected ? category : null),
+                              ),
+                            ),
+                          ),
                           ...LexiconService.partsOfSpeech.map(
                             (pos) => Padding(
                               padding: const EdgeInsets.only(

@@ -22,6 +22,7 @@ class AddWordSheet extends StatefulWidget {
     required String example,
     required String simpleExplanation,
     required WordDifficulty difficulty,
+    required LexivoCategory category,
     required List<String> synonyms,
   }) onSave;
 
@@ -37,6 +38,7 @@ class AddWordSheet extends StatefulWidget {
       required String example,
       required String simpleExplanation,
       required WordDifficulty difficulty,
+      required LexivoCategory category,
       required List<String> synonyms,
     }) onSave,
   }) {
@@ -67,6 +69,7 @@ class _AddWordSheetState extends State<AddWordSheet> {
   late final TextEditingController _synonymsController;
   late String _partOfSpeech;
   late WordDifficulty _difficulty;
+  late LexivoCategory _category;
 
   bool get _isEditing => widget.initialWord != null;
 
@@ -91,6 +94,7 @@ class _AddWordSheetState extends State<AddWordSheet> {
         ? initial.partOfSpeech
         : LexiconService.partsOfSpeech.first;
     _difficulty = initial?.difficulty ?? WordDifficulty.intermediate;
+    _category = initial?.category ?? LexivoCategory.dailyLife;
   }
 
   @override
@@ -120,6 +124,7 @@ class _AddWordSheetState extends State<AddWordSheet> {
       example: _exampleController.text.trim(),
       simpleExplanation: _explanationController.text.trim(),
       difficulty: _difficulty,
+      category: _category,
       synonyms: synonyms,
     );
     Navigator.of(context).pop();
@@ -199,25 +204,54 @@ class _AddWordSheetState extends State<AddWordSheet> {
                 ],
               ),
               const SizedBox(height: LexivoSpacing.sm),
-              DropdownButtonFormField<WordDifficulty>(
-                initialValue: _difficulty,
-                isExpanded: true,
-                decoration: const InputDecoration(
-                  labelText: 'Difficulty',
-                ),
-                items: WordDifficulty.values
-                    .map(
-                      (diff) => DropdownMenuItem(
-                        value: diff,
-                        child: Text(diff.label),
+              Row(
+                children: [
+                  Expanded(
+                    child: DropdownButtonFormField<WordDifficulty>(
+                      initialValue: _difficulty,
+                      isExpanded: true,
+                      decoration: const InputDecoration(
+                        labelText: 'Difficulty',
                       ),
-                    )
-                    .toList(growable: false),
-                onChanged: (value) {
-                  if (value != null) {
-                    setState(() => _difficulty = value);
-                  }
-                },
+                      items: WordDifficulty.values
+                          .map(
+                            (diff) => DropdownMenuItem(
+                              value: diff,
+                              child: Text(diff.label),
+                            ),
+                          )
+                          .toList(growable: false),
+                      onChanged: (value) {
+                        if (value != null) {
+                          setState(() => _difficulty = value);
+                        }
+                      },
+                    ),
+                  ),
+                  const SizedBox(width: LexivoSpacing.sm),
+                  Expanded(
+                    child: DropdownButtonFormField<LexivoCategory>(
+                      initialValue: _category,
+                      isExpanded: true,
+                      decoration: const InputDecoration(
+                        labelText: 'Category',
+                      ),
+                      items: LexivoCategory.values
+                          .map(
+                            (cat) => DropdownMenuItem(
+                              value: cat,
+                              child: Text(cat.label),
+                            ),
+                          )
+                          .toList(growable: false),
+                      onChanged: (value) {
+                        if (value != null) {
+                          setState(() => _category = value);
+                        }
+                      },
+                    ),
+                  ),
+                ],
               ),
               const SizedBox(height: LexivoSpacing.sm),
               TextFormField(

@@ -20,6 +20,31 @@ enum WordDifficulty {
   }
 }
 
+enum LexivoCategory {
+  dailyLife('Daily life', 'Everyday words for routines & conversations'),
+  education('Education', 'Study, learning, and academic expression'),
+  business('Business', 'Strategy, teamwork, and professional clarity'),
+  technology('Technology', 'Software, digital tools, and innovation'),
+  communication('Communication', 'Speaking, writing, and persuasive ideas');
+
+  const LexivoCategory(this.label, this.description);
+
+  final String label;
+  final String description;
+
+  static LexivoCategory fromString(String? raw) {
+    final normalized = raw?.trim().toLowerCase() ?? '';
+    return switch (normalized) {
+      'daily life' || 'dailylife' => LexivoCategory.dailyLife,
+      'education' => LexivoCategory.education,
+      'business' => LexivoCategory.business,
+      'technology' || 'tech' => LexivoCategory.technology,
+      'communication' => LexivoCategory.communication,
+      _ => LexivoCategory.dailyLife,
+    };
+  }
+}
+
 @immutable
 class WordExample {
   const WordExample({
@@ -66,6 +91,7 @@ class WordEntry {
     this.simpleExplanation = '',
     this.examples = const [],
     this.difficulty = WordDifficulty.intermediate,
+    this.category = LexivoCategory.dailyLife,
     this.synonyms = const [],
     this.isSaved = false,
     this.isMastered = false,
@@ -80,6 +106,7 @@ class WordEntry {
   final String simpleExplanation;
   final List<WordExample> examples;
   final WordDifficulty difficulty;
+  final LexivoCategory category;
   final List<String> synonyms;
   final bool isSaved;
   final bool isMastered;
@@ -108,6 +135,7 @@ class WordEntry {
     String? simpleExplanation,
     List<WordExample>? examples,
     WordDifficulty? difficulty,
+    LexivoCategory? category,
     List<String>? synonyms,
     bool? isSaved,
     bool? isMastered,
@@ -122,6 +150,7 @@ class WordEntry {
       simpleExplanation: simpleExplanation ?? this.simpleExplanation,
       examples: examples ?? this.examples,
       difficulty: difficulty ?? this.difficulty,
+      category: category ?? this.category,
       synonyms: synonyms ?? this.synonyms,
       isSaved: isSaved ?? this.isSaved,
       isMastered: isMastered ?? this.isMastered,
@@ -151,6 +180,7 @@ class WordEntry {
       simpleExplanation: json['simpleExplanation'] as String? ?? '',
       examples: parsedExamples,
       difficulty: WordDifficulty.fromString(json['difficulty'] as String?),
+      category: LexivoCategory.fromString(json['category'] as String?),
       synonyms: rawSynonyms is List
           ? rawSynonyms.map((e) => e.toString()).toList(growable: false)
           : const [],
@@ -169,6 +199,7 @@ class WordEntry {
         'simpleExplanation': simpleExplanation,
         'examples': examples.map((e) => e.toJson()).toList(growable: false),
         'difficulty': difficulty.label,
+        'category': category.label,
         'synonyms': synonyms,
         'isSaved': isSaved,
         'isMastered': isMastered,
@@ -187,6 +218,7 @@ class WordEntry {
         other.simpleExplanation == simpleExplanation &&
         listEquals(other.examples, examples) &&
         other.difficulty == difficulty &&
+        other.category == category &&
         listEquals(other.synonyms, synonyms) &&
         other.isSaved == isSaved &&
         other.isMastered == isMastered;
@@ -203,6 +235,7 @@ class WordEntry {
         simpleExplanation,
         Object.hashAll(examples),
         difficulty,
+        category,
         Object.hashAll(synonyms),
         isSaved,
         isMastered,
