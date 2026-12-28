@@ -35,6 +35,8 @@ class LexiconService extends ChangeNotifier {
   int get reviewedToday => _reviewedToday;
 
   List<WordEntry> get words => List.unmodifiable(_words);
+  List<WordEntry> get savedWords =>
+      _words.where((w) => w.isSaved).toList(growable: false);
   List<String> get recentSearches => List.unmodifiable(_recentSearches);
   int get totalCount => _words.length;
   int get savedCount => _words.where((w) => w.isSaved).length;
@@ -282,6 +284,38 @@ class LexiconService extends ChangeNotifier {
     final current = _words[index];
     _words[index] = current.copyWith(isSaved: !current.isSaved);
     notifyListeners();
+  }
+
+  void setSaved(String id, bool saved) {
+    final index = _words.indexWhere((w) => w.id == id);
+    if (index == -1) return;
+    if (_words[index].isSaved == saved) return;
+    _words[index] = _words[index].copyWith(isSaved: saved);
+    notifyListeners();
+  }
+
+  List<String> clearAllSaved() {
+    final removedIds = <String>[];
+    for (var i = 0; i < _words.length; i++) {
+      if (_words[i].isSaved) {
+        removedIds.add(_words[i].id);
+        _words[i] = _words[i].copyWith(isSaved: false);
+      }
+    }
+    if (removedIds.isNotEmpty) notifyListeners();
+    return removedIds;
+  }
+
+  void restoreSaved(List<String> ids) {
+    final idSet = ids.toSet();
+    var changed = false;
+    for (var i = 0; i < _words.length; i++) {
+      if (idSet.contains(_words[i].id) && !_words[i].isSaved) {
+        _words[i] = _words[i].copyWith(isSaved: true);
+        changed = true;
+      }
+    }
+    if (changed) notifyListeners();
   }
 
   void toggleMastered(String id) {

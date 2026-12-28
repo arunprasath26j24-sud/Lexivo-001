@@ -327,7 +327,26 @@ class WordDetailScreen extends StatelessWidget {
                   children: [
                     Expanded(
                       child: OutlinedButton.icon(
-                        onPressed: () => service.toggleSaved(word.id),
+                        onPressed: () {
+                          final wasSaved = word.isSaved;
+                          service.toggleSaved(word.id);
+                          ScaffoldMessenger.of(context)
+                            ..hideCurrentSnackBar()
+                            ..showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  wasSaved
+                                      ? 'Removed "${word.term}" from bookmarks.'
+                                      : 'Saved "${word.term}" to bookmarks.',
+                                ),
+                                action: SnackBarAction(
+                                  label: 'Undo',
+                                  onPressed: () =>
+                                      service.setSaved(word.id, wasSaved),
+                                ),
+                              ),
+                            );
+                        },
                         icon: Icon(
                           word.isSaved ? Icons.bookmark : Icons.bookmark_border,
                         ),

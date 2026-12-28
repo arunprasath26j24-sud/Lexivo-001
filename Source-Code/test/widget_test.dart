@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:lexivo/main.dart';
 import 'package:lexivo/models/word_entry.dart';
+import 'package:lexivo/screens/bookmarks_screen.dart';
 import 'package:lexivo/screens/login_screen.dart';
 import 'package:lexivo/screens/onboarding_screen.dart';
 import 'package:lexivo/screens/register_screen.dart';
@@ -620,5 +621,55 @@ void main() {
     final commWords =
         service.filterWords(category: LexivoCategory.communication);
     expect(commWords.map((w) => w.term), containsAll(['Eloquent', 'Concise']));
+  });
+
+  testWidgets('Bookmarks screen saves, removes with Undo, and clears all',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(420, 960);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final service = await createLoadedService(tester);
+    service.completeOnboarding();
+
+    await tester.pumpWidget(
+      LexivoApp(service: service, showSplash: false, showLogin: false),
+    );
+    await tester.pumpAndSettle();
+
+    final initialSaved = service.savedCount;
+    expect(initialSaved, 4);
+
+    // Open BookmarksScreen from top AppBar badge button.
+    await tester.tap(find.byTooltip('Bookmarks'));
+    await tester.pumpAndSettle();
+    expect(find.byType(BookmarksScreen), findsOneWidget);
+    expect(find.text('Bookmarks (4)'), findsOneWidget);
+
+    // Remove one bookmark and verify Undo restores it.
+    await tester.tap(find.byTooltip('Remove bookmark').first);
+    await tester.pumpAndSettle();
+    expect(service.savedCount, 3);
+    expect(find.text('Bookmarks (3)'), findsOneWidget);
+
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+    expect(service.savedCount, 4);
+    expect(find.text('Bookmarks (4)'), findsOneWidget);
+
+    // Clear all bookmarks with confirmation dialog.
+    await tester.tap(find.byTooltip('Clear all bookmarks'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Clear all'));
+    await tester.pumpAndSettle();
+
+    expect(service.savedCount, 0);
+    expect(find.text('No bookmarked words yet'), findsOneWidget);
+
+    // Undo restores all cleared bookmarks.
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+    expect(service.savedCount, 4);
   });
 }

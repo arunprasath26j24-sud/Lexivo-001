@@ -6,6 +6,7 @@ import '../services/lexicon_service.dart';
 import '../theme/lexivo_spacing.dart';
 import '../widgets/add_word_sheet.dart';
 import '../widgets/lexivo_logo.dart';
+import 'bookmarks_screen.dart';
 import 'home_screen.dart';
 import 'library_screen.dart';
 import 'practice_screen.dart';
@@ -65,6 +66,17 @@ class _AppShellState extends State<AppShell> {
           SnackBar(content: Text('Added "$term" to Lexivo.')),
         );
       },
+    );
+  }
+
+  void _openBookmarksScreen() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => BookmarksScreen(
+          service: widget.service,
+          onPracticeSaved: () => setState(() => _selectedIndex = 2),
+        ),
+      ),
     );
   }
 
@@ -148,6 +160,23 @@ class _AppShellState extends State<AppShell> {
             ],
           ),
           actions: [
+            if (_selectedIndex != 3)
+              ListenableBuilder(
+                listenable: widget.service,
+                builder: (context, _) {
+                  final savedCount = widget.service.savedCount;
+                  return IconButton(
+                    tooltip: 'Bookmarks',
+                    onPressed: _openBookmarksScreen,
+                    icon: savedCount > 0
+                        ? Badge.count(
+                            count: savedCount,
+                            child: const Icon(Icons.bookmarks_outlined),
+                          )
+                        : const Icon(Icons.bookmarks_outlined),
+                  );
+                },
+              ),
             if (_selectedIndex != 3)
               IconButton(
                 tooltip: 'Search vocabulary',
