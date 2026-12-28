@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../services/auth_service.dart';
 import '../theme/lexivo_spacing.dart';
 import '../widgets/lexivo_logo.dart';
+import 'register_screen.dart';
 
 /// Validated login screen with email, password, show/hide toggle,
 /// remember me, forgot password dialog, demo quick-fill, and guest entry.
@@ -76,6 +77,21 @@ class _LoginScreenState extends State<LoginScreen> {
       _errorMessage = null;
     });
     _formKey.currentState?.validate();
+  }
+
+  void _openRegister() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (routeContext) => RegisterScreen(
+          authService: widget.authService,
+          onRegistered: () {
+            Navigator.of(routeContext).pop();
+            widget.onSuccess?.call();
+          },
+          onBackToLogin: () => Navigator.of(routeContext).pop(),
+        ),
+      ),
+    );
   }
 
   Future<void> _showForgotPasswordDialog() async {
@@ -388,6 +404,23 @@ class _LoginScreenState extends State<LoginScreen> {
                             ],
                           ),
                         ),
+                      ),
+                      const SizedBox(height: LexivoSpacing.sm),
+                      Wrap(
+                        alignment: WrapAlignment.center,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Text(
+                            'New to Lexivo?',
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: scheme.onSurfaceVariant,
+                            ),
+                          ),
+                          TextButton(
+                            onPressed: _openRegister,
+                            child: const Text('Create account'),
+                          ),
+                        ],
                       ),
                     ],
                   ),

@@ -14,7 +14,7 @@ Common-Template/
 │   ├── lib/
 │   │   ├── main.dart         # App entry point, theme wiring, bootstrap
 │   │   ├── models/           # Data models (WordEntry, AppSettings, UserProfile)
-│   │   ├── screens/          # Splash, Onboarding, Login, AppShell, Home, Library, Practice, WordDetail, Settings
+│   │   ├── screens/          # Splash, Onboarding, Login, Register, AppShell, Home, Library, Practice, WordDetail, Settings
 │   │   ├── services/         # LexiconService, AuthService
 │   │   ├── theme/            # Design system tokens (colors, spacing, typography, theme)
 │   │   └── widgets/          # Reusable UI (LexivoLogo, OnboardingIllustration, WordCard, StatCard, AddWordSheet, ResponsiveContent)
@@ -37,7 +37,8 @@ Common-Template/
 
 - **Splash Screen (`lib/screens/splash_screen.dart` & `lib/widgets/lexivo_logo.dart`)** — Custom vector Lexivo brand logo (`CustomPainter`), ambient gradient backdrop, staggered entrance animations for logo/title/tagline, smooth sliding gradient loading bar, real error + Retry state, cross-fade into onboarding or the app shell, and replay preview from Settings.
 - **Onboarding Screens (`lib/screens/onboarding_screen.dart` & `lib/widgets/onboarding_illustration.dart`)** — 4 swipeable feature walkthrough slides (Discover, Organize, Practice, Grow) with theme-aware vector illustrations, highlight chips, clickable dot indicators, Back / Next / Skip / Get Started navigation, and replay access from Settings.
-- **Login Screen (`lib/screens/login_screen.dart` & `lib/services/auth_service.dart`)** — Email and password authentication with live regex/length validation, show/hide password toggle, Remember me checkbox, Forgot password dialog, inline error feedback, Demo quick-fill (`demo@lexivo.app` / `Lexivo123`), Continue as Guest mode, and Sign out from Settings.
+- **Login Screen (`lib/screens/login_screen.dart` & `lib/services/auth_service.dart`)** — Email and password authentication with live regex/length validation, show/hide password toggle, Remember me checkbox, Forgot password dialog, inline error feedback, Demo quick-fill (`demo@lexivo.app` / `Lexivo123`), Continue as Guest mode, link to registration, and Sign out from Settings.
+- **Registration Screen (`lib/screens/register_screen.dart`)** — Full name, email, password, and confirm password form with live validation, independent show/hide password toggles, real-time password strength bar (`Weak` / `Fair` / `Good` / `Strong`), duplicate-email check, and instant signed-in entry into the app.
 - **Home Dashboard** — Gradient Word of the Day hero card with bookmarking, daily goal progress bar, live clickable stat cards, quick actions, and responsive recent vocabulary list/grid.
 - **Library** — Live search across terms/definitions/synonyms, status filters (All, Saved, Learning, Mastered), part-of-speech filter chips, swipe-to-delete with Undo, and Add Word modal sheet.
 - **Word Details** — Gradient header card, definition, example sentence, synonyms, Save & Mastered toggles, Copy to clipboard, Edit form, and Delete confirmation.

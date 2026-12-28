@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lexivo/main.dart';
 import 'package:lexivo/screens/login_screen.dart';
 import 'package:lexivo/screens/onboarding_screen.dart';
+import 'package:lexivo/screens/register_screen.dart';
 import 'package:lexivo/screens/splash_screen.dart';
 import 'package:lexivo/services/auth_service.dart';
 import 'package:lexivo/services/lexicon_service.dart';
@@ -210,6 +211,87 @@ void main() {
 
     expect(authService.isSignedIn, isFalse);
     expect(find.byType(LoginScreen), findsOneWidget);
+  });
+
+  testWidgets('Registration validates fields and creates a new account',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(420, 960);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final service = await createLoadedService(tester);
+    final authService = AuthService();
+    service.completeOnboarding();
+
+    await tester.pumpWidget(
+      LexivoApp(
+        service: service,
+        authService: authService,
+        showSplash: false,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Open Register screen from Login.
+    await tester.tap(find.text('Create account'));
+    await tester.pumpAndSettle();
+    expect(find.byType(RegisterScreen), findsOneWidget);
+
+    // Empty submit validates all 4 required fields.
+    await tester.tap(find.widgetWithText(FilledButton, 'Create Account'));
+    await tester.pumpAndSettle();
+    expect(find.text('Please enter your full name.'), findsOneWidget);
+    expect(find.text('Please enter your email address.'), findsOneWidget);
+    expect(find.text('Please enter your password.'), findsOneWidget);
+    expect(find.text('Please confirm your password.'), findsOneWidget);
+
+    // Mismatched passwords caught.
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Full name'),
+      'Maya Patel',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Email'),
+      AuthService.demoEmail,
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Password'),
+      'StrongPass1',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Confirm password'),
+      'Different1',
+    );
+    await tester.tap(find.widgetWithText(FilledButton, 'Create Account'));
+    await tester.pumpAndSettle();
+    expect(find.text('Strong'), findsOneWidget);
+    expect(find.text('Passwords do not match.'), findsOneWidget);
+
+    // Duplicate email rejected.
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Confirm password'),
+      'StrongPass1',
+    );
+    await tester.tap(find.widgetWithText(FilledButton, 'Create Account'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('An account with this email already exists.'),
+      findsOneWidget,
+    );
+
+    // Unique email succeeds and signs user in.
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Email'),
+      'maya@lexivo.app',
+    );
+    await tester.tap(find.widgetWithText(FilledButton, 'Create Account'));
+    await tester.pumpAndSettle();
+
+    expect(authService.isSignedIn, isTrue);
+    expect(authService.currentUser?.displayName, 'Maya Patel');
+    expect(authService.currentUser?.email, 'maya@lexivo.app');
+    expect(find.text('WORD OF THE DAY'), findsOneWidget);
   });
 
   testWidgets('Lexivo loads starter words and navigates across tabs',

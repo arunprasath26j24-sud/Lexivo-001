@@ -54,6 +54,13 @@ class AuthService extends ChangeNotifier {
   bool get rememberMe => _rememberMe;
   String get lastEmail => _lastEmail;
 
+  static String? validateDisplayName(String? value) {
+    final trimmed = value?.trim() ?? '';
+    if (trimmed.isEmpty) return 'Please enter your full name.';
+    if (trimmed.length < 2) return 'Name must be at least 2 characters.';
+    return null;
+  }
+
   static String? validateEmail(String? value) {
     final trimmed = value?.trim() ?? '';
     if (trimmed.isEmpty) return 'Please enter your email address.';
@@ -68,6 +75,30 @@ class AuthService extends ChangeNotifier {
     if (text.isEmpty) return 'Please enter your password.';
     if (text.length < 6) return 'Password must be at least 6 characters.';
     return null;
+  }
+
+  static String? validateConfirmPassword(String? value, String password) {
+    final text = value ?? '';
+    if (text.isEmpty) return 'Please confirm your password.';
+    if (text != password) return 'Passwords do not match.';
+    return null;
+  }
+
+  /// Returns a password strength score from 0 (empty) to 4 (strong).
+  static int passwordStrength(String password) {
+    if (password.isEmpty) return 0;
+    var score = 0;
+    if (password.length >= 6) score += 1;
+    if (password.length >= 10) score += 1;
+    if (RegExp(r'[A-Z]').hasMatch(password) &&
+        RegExp(r'[a-z]').hasMatch(password)) {
+      score += 1;
+    }
+    if (RegExp(r'[0-9]').hasMatch(password) ||
+        RegExp(r'[^A-Za-z0-9]').hasMatch(password)) {
+      score += 1;
+    }
+    return score.clamp(1, 4);
   }
 
   void setRememberMe(bool value) {
