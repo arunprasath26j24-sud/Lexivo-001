@@ -21,6 +21,7 @@ class LexiconService extends ChangeNotifier {
   ];
 
   final List<WordEntry> _words = [];
+  final List<String> _recentSearches = [];
   AppSettings _settings = const AppSettings();
   bool _isLoaded = false;
   String? _loadError;
@@ -34,6 +35,7 @@ class LexiconService extends ChangeNotifier {
   int get reviewedToday => _reviewedToday;
 
   List<WordEntry> get words => List.unmodifiable(_words);
+  List<String> get recentSearches => List.unmodifiable(_recentSearches);
   int get totalCount => _words.length;
   int get savedCount => _words.where((w) => w.isSaved).length;
   int get masteredCount => _words.where((w) => w.isMastered).length;
@@ -120,8 +122,76 @@ class LexiconService extends ChangeNotifier {
       if (normalizedQuery.isEmpty) return true;
       return word.term.toLowerCase().contains(normalizedQuery) ||
           word.definition.toLowerCase().contains(normalizedQuery) ||
+          word.example.toLowerCase().contains(normalizedQuery) ||
+          word.partOfSpeech.toLowerCase().contains(normalizedQuery) ||
           word.synonyms.any((s) => s.toLowerCase().contains(normalizedQuery));
     }).toList(growable: false);
+  }
+
+  /// Searches words and optionally sorts by relevance (exact/prefix matches first).
+  List<WordEntry> searchWords({
+    String query = '',
+    LibraryFilter filter = LibraryFilter.all,
+    String? partOfSpeech,
+    bool sortAlphabetically = false,
+  }) {
+    final results = List<WordEntry>.from(
+      filterWords(
+        query: query,
+        filter: filter,
+        partOfSpeech: partOfSpeech,
+      ),
+    );
+    final q = query.trim().toLowerCase();
+    if (sortAlphabetically || q.isEmpty) {
+      if (sortAlphabetically) {
+        results.sort(
+          (a, b) => a.term.toLowerCase().compareTo(b.term.toLowerCase()),
+        );
+      }
+      return results;
+    }
+
+    int score(WordEntry w) {
+      final term = w.term.toLowerCase();
+      if (term == q) return 0;
+      if (term.startsWith(q)) return 1;
+      if (term.contains(q)) return 2;
+      if (w.synonyms.any((s) => s.toLowerCase().contains(q))) return 3;
+      if (w.definition.toLowerCase().contains(q)) return 4;
+      return 5;
+    }
+
+    results.sort((a, b) {
+      final diff = score(a).compareTo(score(b));
+      if (diff != 0) return diff;
+      return a.term.toLowerCase().compareTo(b.term.toLowerCase());
+    });
+    return results;
+  }
+
+  void addRecentSearch(String query) {
+    final trimmed = query.trim();
+    if (trimmed.isEmpty) return;
+    _recentSearches.removeWhere(
+      (item) => item.toLowerCase() == trimmed.toLowerCase(),
+    );
+    _recentSearches.insert(0, trimmed);
+    if (_recentSearches.length > 8) {
+      _recentSearches.removeLast();
+    }
+    notifyListeners();
+  }
+
+  void removeRecentSearch(String query) {
+    final removed = _recentSearches.remove(query);
+    if (removed) notifyListeners();
+  }
+
+  void clearRecentSearches() {
+    if (_recentSearches.isEmpty) return;
+    _recentSearches.clear();
+    notifyListeners();
   }
 
   WordEntry addWord({

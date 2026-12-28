@@ -9,9 +9,11 @@ class AddWordSheet extends StatefulWidget {
     super.key,
     required this.onSave,
     this.initialWord,
+    this.prefilledTerm,
   });
 
   final WordEntry? initialWord;
+  final String? prefilledTerm;
   final void Function({
     required String term,
     required String phonetic,
@@ -24,6 +26,7 @@ class AddWordSheet extends StatefulWidget {
   static Future<void> show(
     BuildContext context, {
     WordEntry? initialWord,
+    String? prefilledTerm,
     required void Function({
       required String term,
       required String phonetic,
@@ -40,6 +43,7 @@ class AddWordSheet extends StatefulWidget {
       showDragHandle: true,
       builder: (_) => AddWordSheet(
         initialWord: initialWord,
+        prefilledTerm: prefilledTerm,
         onSave: onSave,
       ),
     );
@@ -64,7 +68,9 @@ class _AddWordSheetState extends State<AddWordSheet> {
   void initState() {
     super.initState();
     final initial = widget.initialWord;
-    _termController = TextEditingController(text: initial?.term ?? '');
+    _termController = TextEditingController(
+      text: initial?.term ?? widget.prefilledTerm ?? '',
+    );
     _phoneticController = TextEditingController(text: initial?.phonetic ?? '');
     _definitionController =
         TextEditingController(text: initial?.definition ?? '');

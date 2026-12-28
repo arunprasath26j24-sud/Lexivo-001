@@ -8,6 +8,7 @@ import '../theme/lexivo_theme.dart';
 import '../widgets/responsive_layout.dart';
 import '../widgets/stat_card.dart';
 import '../widgets/word_card.dart';
+import 'search_screen.dart';
 import 'word_detail_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -231,16 +232,34 @@ class _HomeScreenState extends State<HomeScreen> {
                                       onTap: () =>
                                           _openWordDetail(context, match.id),
                                     ),
-                                  Align(
-                                    alignment: Alignment.centerRight,
-                                    child: TextButton.icon(
-                                      onPressed: _submitSearch,
-                                      icon: const Icon(
-                                        Icons.open_in_new,
-                                        size: 16,
+                                  Wrap(
+                                    alignment: WrapAlignment.end,
+                                    spacing: LexivoSpacing.xs,
+                                    children: [
+                                      TextButton.icon(
+                                        onPressed: () => Navigator.of(context).push(
+                                          MaterialPageRoute<void>(
+                                            builder: (_) => SearchScreen(
+                                              service: widget.service,
+                                              initialQuery: query,
+                                            ),
+                                          ),
+                                        ),
+                                        icon: const Icon(
+                                          Icons.manage_search,
+                                          size: 16,
+                                        ),
+                                        label: const Text('Full search'),
                                       ),
-                                      label: const Text('See all in Library'),
-                                    ),
+                                      TextButton.icon(
+                                        onPressed: _submitSearch,
+                                        icon: const Icon(
+                                          Icons.open_in_new,
+                                          size: 16,
+                                        ),
+                                        label: const Text('See all in Library'),
+                                      ),
+                                    ],
                                   ),
                                 ],
                               ),

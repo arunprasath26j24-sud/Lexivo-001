@@ -5,6 +5,7 @@ import 'package:lexivo/main.dart';
 import 'package:lexivo/screens/login_screen.dart';
 import 'package:lexivo/screens/onboarding_screen.dart';
 import 'package:lexivo/screens/register_screen.dart';
+import 'package:lexivo/screens/search_screen.dart';
 import 'package:lexivo/screens/splash_screen.dart';
 import 'package:lexivo/services/auth_service.dart';
 import 'package:lexivo/services/lexicon_service.dart';
@@ -483,5 +484,55 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Mitigate'), findsWidgets);
     expect(find.text('Synthesize'), findsWidgets);
+  });
+
+  testWidgets('Search screen filters instantly, tracks history, and adds word',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(420, 960);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final service = await createLoadedService(tester);
+    service.completeOnboarding();
+
+    await tester.pumpWidget(
+      LexivoApp(service: service, showSplash: false, showLogin: false),
+    );
+    await tester.pumpAndSettle();
+
+    // Open SearchScreen from AppBar.
+    await tester.tap(find.byTooltip('Search vocabulary'));
+    await tester.pumpAndSettle();
+    expect(find.byType(SearchScreen), findsOneWidget);
+    expect(find.text('QUICK SUGGESTIONS'), findsOneWidget);
+
+    // Tap a quick suggestion to search immediately and record history.
+    await tester.tap(find.widgetWithText(ActionChip, 'Ephemeral'));
+    await tester.pumpAndSettle();
+    expect(find.text('1 result for "Ephemeral"'), findsOneWidget);
+    expect(service.recentSearches, contains('Ephemeral'));
+
+    // Search by synonym shows synonym badge.
+    await tester.enterText(find.byType(TextField), 'fleeting');
+    await tester.pumpAndSettle();
+    expect(find.text('syn: fleeting'), findsOneWidget);
+
+    // Missing query offers one-tap Add button.
+    await tester.enterText(find.byType(TextField), 'Zenith');
+    await tester.pumpAndSettle();
+    expect(find.text('No matches found for "Zenith".'), findsOneWidget);
+    expect(find.text('Add "Zenith"'), findsOneWidget);
+
+    await tester.tap(find.text('Add "Zenith"'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Definition *'),
+      'The time at which something is most powerful.',
+    );
+    await tester.tap(find.widgetWithText(FilledButton, 'Add Word'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('1 result for "Zenith"'), findsOneWidget);
   });
 }

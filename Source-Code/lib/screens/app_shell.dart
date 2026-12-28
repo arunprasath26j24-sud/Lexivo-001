@@ -8,6 +8,7 @@ import '../widgets/lexivo_logo.dart';
 import 'home_screen.dart';
 import 'library_screen.dart';
 import 'practice_screen.dart';
+import 'search_screen.dart';
 import 'settings_screen.dart';
 
 class AppShell extends StatefulWidget {
@@ -56,6 +57,17 @@ class _AppShellState extends State<AppShell> {
           SnackBar(content: Text('Added "$term" to Lexivo.')),
         );
       },
+    );
+  }
+
+  void _openSearchScreen([String initialQuery = '']) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => SearchScreen(
+          service: widget.service,
+          initialQuery: initialQuery,
+        ),
+      ),
     );
   }
 
@@ -123,6 +135,12 @@ class _AppShellState extends State<AppShell> {
             ],
           ),
           actions: [
+            if (_selectedIndex != 3)
+              IconButton(
+                tooltip: 'Search vocabulary',
+                onPressed: _openSearchScreen,
+                icon: const Icon(Icons.search),
+              ),
             if (_selectedIndex == 0 || _selectedIndex == 1)
               Padding(
                 padding: const EdgeInsets.only(right: LexivoSpacing.xs),

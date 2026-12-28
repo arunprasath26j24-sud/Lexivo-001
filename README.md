@@ -14,8 +14,8 @@ Common-Template/
 │   ├── lib/
 │   │   ├── main.dart         # App entry point, theme wiring, bootstrap
 │   │   ├── models/           # Data models (WordEntry, AppSettings, UserProfile)
-│   │   ├── screens/          # Splash, Onboarding, Login, Register, AppShell, Home, Library, Practice, WordDetail, Settings
-│   │   ├── services/         # LexiconService, AuthService
+│   │   ├── screens/          # Splash, Onboarding, Login, Register, Search, AppShell, Home, Library, Practice, WordDetail, Settings
+│   │   ├── services/         # LexiconService (search, history, CRUD), AuthService
 │   │   ├── theme/            # Design system tokens (colors, spacing, typography, theme)
 │   │   └── widgets/          # Reusable UI (LexivoLogo, OnboardingIllustration, WordCard, StatCard, AddWordSheet, ResponsiveContent)
 │   ├── test/widget_test.dart # Widget tests for core flows and responsive layout
@@ -40,6 +40,7 @@ Common-Template/
 - **Login Screen (`lib/screens/login_screen.dart` & `lib/services/auth_service.dart`)** — Email and password authentication with live regex/length validation, show/hide password toggle, Remember me checkbox, Forgot password dialog, inline error feedback, Demo quick-fill (`demo@lexivo.app` / `Lexivo123`), Continue as Guest mode, link to registration, and Sign out from Settings.
 - **Registration Screen (`lib/screens/register_screen.dart`)** — Full name, email, password, and confirm password form with live validation, independent show/hide password toggles, real-time password strength bar (`Weak` / `Fair` / `Good` / `Strong`), duplicate-email check, and instant signed-in entry into the app.
 - **Home Dashboard (`lib/screens/home_screen.dart`)** — Time-aware greeting with user avatar (links to Settings), live search bar with instant inline matches and Library jump, gradient Daily Word hero card with shuffle & bookmark controls, horizontal vocabulary **Categories** with live counts (tap to filter Library), **Learning Statistics** (daily goal progress, overall mastery %, and clickable stat cards), quick actions, and responsive recent vocabulary list/grid.
+- **Vocabulary Search (`lib/screens/search_screen.dart`)** — Dedicated instant search across words, definitions, examples, parts of speech, and synonyms with match highlighting, status & category filters, relevance vs A–Z sorting, recent search history with delete/clear, quick suggestion chips, and one-tap **Add "`<query>`"** for missing terms.
 - **Library** — Live search across terms/definitions/synonyms, status filters (All, Saved, Learning, Mastered), part-of-speech filter chips, swipe-to-delete with Undo, and Add Word modal sheet.
 - **Word Details** — Gradient header card, definition, example sentence, synonyms, Save & Mastered toggles, Copy to clipboard, Edit form, and Delete confirmation.
 - **Flashcard Practice** — Deck filters (All, Learning, Saved), tap-to-flip gradient cards, Previous/Next navigation, Still Learning / Mastered grading, and session summary with restart.
