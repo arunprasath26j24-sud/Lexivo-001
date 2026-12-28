@@ -14,10 +14,10 @@ Common-Template/
 │   ├── lib/
 │   │   ├── main.dart         # App entry point, theme wiring, bootstrap
 │   │   ├── models/           # Data models (WordEntry, AppSettings)
-│   │   ├── screens/          # AppShell, Home, Library, Practice, WordDetail, Settings
+│   │   ├── screens/          # Splash, AppShell, Home, Library, Practice, WordDetail, Settings
 │   │   ├── services/         # LexiconService (state, CRUD, filtering, theme & accent)
 │   │   ├── theme/            # Design system tokens (colors, spacing, typography, theme)
-│   │   └── widgets/          # Reusable UI (WordCard, StatCard, AddWordSheet, ResponsiveContent)
+│   │   └── widgets/          # Reusable UI (LexivoLogo, WordCard, StatCard, AddWordSheet, ResponsiveContent)
 │   ├── test/widget_test.dart # Widget tests for core flows and responsive layout
 │   └── pubspec.yaml          # Dependencies and asset declarations
 ├── assets/                   # Template screenshots folder
@@ -35,6 +35,7 @@ Common-Template/
 
 ## Features Included
 
+- **Splash Screen (`lib/screens/splash_screen.dart` & `lib/widgets/lexivo_logo.dart`)** — Custom vector Lexivo brand logo (`CustomPainter`), ambient gradient backdrop, staggered entrance animations for logo/title/tagline, smooth sliding gradient loading bar, real error + Retry state, cross-fade into the app shell, and replay preview from Settings.
 - **Home Dashboard** — Gradient Word of the Day hero card with bookmarking, daily goal progress bar, live clickable stat cards, quick actions, and responsive recent vocabulary list/grid.
 - **Library** — Live search across terms/definitions/synonyms, status filters (All, Saved, Learning, Mastered), part-of-speech filter chips, swipe-to-delete with Undo, and Add Word modal sheet.
 - **Word Details** — Gradient header card, definition, example sentence, synonyms, Save & Mastered toggles, Copy to clipboard, Edit form, and Delete confirmation.

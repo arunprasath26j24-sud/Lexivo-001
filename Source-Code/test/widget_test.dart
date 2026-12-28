@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:lexivo/main.dart';
+import 'package:lexivo/screens/splash_screen.dart';
 import 'package:lexivo/services/lexicon_service.dart';
 import 'package:lexivo/theme/lexivo_colors.dart';
+import 'package:lexivo/widgets/lexivo_logo.dart';
 
 void main() {
   Future<LexiconService> createLoadedService(WidgetTester tester) async {
@@ -11,6 +13,35 @@ void main() {
     await tester.runAsync(service.initialize);
     return service;
   }
+
+  testWidgets('Splash screen shows logo, name, and transitions to app shell',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(420, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final service = await createLoadedService(tester);
+    await tester.pumpWidget(
+      LexivoApp(
+        service: service,
+        showSplash: true,
+        splashDuration: const Duration(milliseconds: 250),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.byType(SplashScreen), findsOneWidget);
+    expect(find.byType(LexivoLogo), findsOneWidget);
+    expect(find.text('Lexivo'), findsOneWidget);
+    expect(find.text('Master words. Effortlessly.'), findsOneWidget);
+
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SplashScreen), findsNothing);
+    expect(find.text('WORD OF THE DAY'), findsOneWidget);
+  });
 
   testWidgets('Lexivo loads starter words and navigates across tabs',
       (WidgetTester tester) async {
@@ -20,7 +51,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     final service = await createLoadedService(tester);
-    await tester.pumpWidget(LexivoApp(service: service));
+    await tester.pumpWidget(LexivoApp(service: service, showSplash: false));
     await tester.pumpAndSettle();
 
     expect(find.byType(NavigationBar), findsOneWidget);
@@ -77,7 +108,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     final service = await createLoadedService(tester);
-    await tester.pumpWidget(LexivoApp(service: service));
+    await tester.pumpWidget(LexivoApp(service: service, showSplash: false));
     await tester.pumpAndSettle();
 
     expect(find.byType(NavigationRail), findsOneWidget);
@@ -93,7 +124,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     final service = await createLoadedService(tester);
-    await tester.pumpWidget(LexivoApp(service: service));
+    await tester.pumpWidget(LexivoApp(service: service, showSplash: false));
     await tester.pumpAndSettle();
 
     final initialCount = service.totalCount;

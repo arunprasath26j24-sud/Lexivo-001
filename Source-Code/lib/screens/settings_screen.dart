@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import '../services/lexicon_service.dart';
 import '../theme/lexivo_colors.dart';
 import '../theme/lexivo_spacing.dart';
+import '../widgets/lexivo_logo.dart';
 import '../widgets/responsive_layout.dart';
+import 'splash_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({
@@ -213,32 +215,55 @@ class SettingsScreen extends StatelessWidget {
               ),
               const SizedBox(height: LexivoSpacing.xs),
               Card(
-                child: ListTile(
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: LexivoSpacing.md,
-                    vertical: LexivoSpacing.xxs,
-                  ),
-                  leading: const Icon(Icons.menu_book_outlined),
-                  title: const Text('Lexivo'),
-                  subtitle: const Text(
-                    'Version 1.0.0 · Modular vocabulary trainer',
-                  ),
-                  onTap: () => showAboutDialog(
-                    context: context,
-                    applicationName: 'Lexivo',
-                    applicationVersion: '1.0.0',
-                    applicationIcon: const Icon(
-                      Icons.auto_stories,
-                      size: 36,
-                    ),
-                    children: const [
-                      Text(
-                        'Lexivo helps you collect, organize, and master '
-                        'vocabulary with interactive flashcards and clean '
-                        'progress tracking.',
+                child: Column(
+                  children: [
+                    ListTile(
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: LexivoSpacing.md,
+                        vertical: LexivoSpacing.xxs,
                       ),
-                    ],
-                  ),
+                      leading: const Icon(Icons.auto_awesome_outlined),
+                      title: const Text('Preview splash screen'),
+                      subtitle: const Text(
+                        'Replay the animated Lexivo intro screen',
+                      ),
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          fullscreenDialog: true,
+                          builder: (routeContext) => SplashScreen(
+                            statusText: 'Preview mode',
+                            onClose: () => Navigator.of(routeContext).pop(),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const Divider(),
+                    ListTile(
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: LexivoSpacing.md,
+                        vertical: LexivoSpacing.xxs,
+                      ),
+                      leading: const LexivoLogo(size: 36, showShadow: false),
+                      title: const Text('Lexivo'),
+                      subtitle: const Text(
+                        'Version 1.0.0 · Modular vocabulary trainer',
+                      ),
+                      onTap: () => showAboutDialog(
+                        context: context,
+                        applicationName: 'Lexivo',
+                        applicationVersion: '1.0.0',
+                        applicationIcon:
+                            const LexivoLogo(size: 48, showShadow: false),
+                        children: const [
+                          Text(
+                            'Lexivo helps you collect, organize, and master '
+                            'vocabulary with interactive flashcards and clean '
+                            'progress tracking.',
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],

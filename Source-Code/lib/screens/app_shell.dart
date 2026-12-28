@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../services/lexicon_service.dart';
 import '../theme/lexivo_spacing.dart';
 import '../widgets/add_word_sheet.dart';
+import '../widgets/lexivo_logo.dart';
 import 'home_screen.dart';
 import 'library_screen.dart';
 import 'practice_screen.dart';
@@ -81,8 +82,6 @@ class _AppShellState extends State<AppShell> {
       SettingsScreen(service: widget.service),
     ];
 
-    final scheme = Theme.of(context).colorScheme;
-
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth;
@@ -94,18 +93,7 @@ class _AppShellState extends State<AppShell> {
             mainAxisSize: MainAxisSize.min,
             children: [
               if (_selectedIndex == 0 && !useRail) ...[
-                Container(
-                  padding: const EdgeInsets.all(6),
-                  decoration: BoxDecoration(
-                    color: scheme.primaryContainer,
-                    borderRadius: LexivoRadii.smAll,
-                  ),
-                  child: Icon(
-                    Icons.auto_stories,
-                    size: 18,
-                    color: scheme.onPrimaryContainer,
-                  ),
-                ),
+                const LexivoLogo(size: 30, showShadow: false),
                 const SizedBox(width: LexivoSpacing.xs),
               ],
               Text(_titles[_selectedIndex]),
@@ -148,17 +136,7 @@ class _AppShellState extends State<AppShell> {
                         ? Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Container(
-                                padding: const EdgeInsets.all(LexivoSpacing.xs),
-                                decoration: BoxDecoration(
-                                  color: scheme.primaryContainer,
-                                  borderRadius: LexivoRadii.smAll,
-                                ),
-                                child: Icon(
-                                  Icons.auto_stories,
-                                  color: scheme.onPrimaryContainer,
-                                ),
-                              ),
+                              const LexivoLogo(size: 34, showShadow: false),
                               const SizedBox(width: LexivoSpacing.sm),
                               Text(
                                 'Lexivo',
@@ -166,17 +144,7 @@ class _AppShellState extends State<AppShell> {
                               ),
                             ],
                           )
-                        : Container(
-                            padding: const EdgeInsets.all(LexivoSpacing.xs),
-                            decoration: BoxDecoration(
-                              color: scheme.primaryContainer,
-                              borderRadius: LexivoRadii.smAll,
-                            ),
-                            child: Icon(
-                              Icons.auto_stories,
-                              color: scheme.onPrimaryContainer,
-                            ),
-                          ),
+                        : const LexivoLogo(size: 36, showShadow: false),
                   ),
                   destinations: const [
                     NavigationRailDestination(

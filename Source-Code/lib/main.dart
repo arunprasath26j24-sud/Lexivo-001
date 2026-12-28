@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
 import 'screens/app_shell.dart';
+import 'screens/splash_screen.dart';
 import 'services/lexicon_service.dart';
-import 'theme/lexivo_spacing.dart';
 import 'theme/lexivo_theme.dart';
 
 void main() {
@@ -14,9 +14,13 @@ class LexivoApp extends StatefulWidget {
   const LexivoApp({
     super.key,
     this.service,
+    this.showSplash = true,
+    this.splashDuration = const Duration(milliseconds: 1400),
   });
 
   final LexiconService? service;
+  final bool showSplash;
+  final Duration splashDuration;
 
   @override
   State<LexivoApp> createState() => _LexivoAppState();
@@ -25,12 +29,14 @@ class LexivoApp extends StatefulWidget {
 class _LexivoAppState extends State<LexivoApp> {
   late final LexiconService _service;
   late final bool _ownsService;
+  late bool _splashElapsed;
 
   @override
   void initState() {
     super.initState();
     _ownsService = widget.service == null;
     _service = widget.service ?? LexiconService();
+    _splashElapsed = !widget.showSplash;
     if (!_service.isLoaded) {
       _service.initialize();
     }
@@ -42,6 +48,11 @@ class _LexivoAppState extends State<LexivoApp> {
       _service.dispose();
     }
     super.dispose();
+  }
+
+  void _onSplashComplete() {
+    if (!mounted) return;
+    setState(() => _splashElapsed = true);
   }
 
   @override
@@ -56,55 +67,43 @@ class _LexivoAppState extends State<LexivoApp> {
           theme: LexivoTheme.light(accent: accent),
           darkTheme: LexivoTheme.dark(accent: accent),
           themeMode: _service.settings.themeMode,
-          home: _buildHome(),
+          home: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 420),
+            switchInCurve: Curves.easeOutCubic,
+            switchOutCurve: Curves.easeInCubic,
+            child: _buildRoot(),
+          ),
         );
       },
     );
   }
 
-  Widget _buildHome() {
-    if (!_service.isLoaded) {
-      return const Scaffold(
-        body: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              CircularProgressIndicator(),
-              SizedBox(height: LexivoSpacing.md),
-              Text('Loading Lexivo...'),
-            ],
-          ),
-        ),
+  Widget _buildRoot() {
+    final hasFatalError =
+        _service.loadError != null && _service.words.isEmpty;
+
+    if (hasFatalError) {
+      return SplashScreen(
+        key: const ValueKey('splash_error'),
+        errorMessage: _service.loadError,
+        onRetry: _service.initialize,
       );
     }
 
-    if (_service.loadError != null && _service.words.isEmpty) {
-      return Scaffold(
-        body: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(LexivoSpacing.xl),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(Icons.error_outline, size: 48),
-                const SizedBox(height: LexivoSpacing.sm),
-                Text(
-                  _service.loadError!,
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: LexivoSpacing.md),
-                FilledButton.icon(
-                  onPressed: _service.initialize,
-                  icon: const Icon(Icons.refresh),
-                  label: const Text('Retry'),
-                ),
-              ],
-            ),
-          ),
-        ),
+    if (!_service.isLoaded || !_splashElapsed) {
+      return SplashScreen(
+        key: const ValueKey('splash_loading'),
+        statusText: _service.isLoaded
+            ? 'Ready to learn...'
+            : 'Loading your lexicon...',
+        duration: widget.splashDuration,
+        onComplete: _onSplashComplete,
       );
     }
 
-    return AppShell(service: _service);
+    return AppShell(
+      key: const ValueKey('app_shell'),
+      service: _service,
+    );
   }
 }
