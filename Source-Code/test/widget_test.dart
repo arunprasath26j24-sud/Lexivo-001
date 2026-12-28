@@ -6,6 +6,7 @@ import 'package:lexivo/models/word_entry.dart';
 import 'package:lexivo/screens/bookmarks_screen.dart';
 import 'package:lexivo/screens/daily_challenge_screen.dart';
 import 'package:lexivo/screens/fill_in_blanks_screen.dart';
+import 'package:lexivo/screens/learning_progress_screen.dart';
 import 'package:lexivo/screens/login_screen.dart';
 import 'package:lexivo/screens/onboarding_screen.dart';
 import 'package:lexivo/screens/quiz_screen.dart';
@@ -453,8 +454,20 @@ void main() {
     expect(find.textContaining('Alex'), findsOneWidget);
     expect(find.text('Categories'), findsOneWidget);
     expect(find.text('Learning statistics'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Overall mastery'),
+      150,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Overall mastery'), findsOneWidget);
     expect(find.text('30%'), findsOneWidget);
+
+    // Scroll back up to top for daily word shuffle & search.
+    await tester.scrollUntilVisible(
+      find.byTooltip('Next daily word'),
+      -200,
+      scrollable: find.byType(Scrollable).first,
+    );
 
     // Daily word shuffle cycles to the next word.
     final firstDaily = service.wordOfTheDay?.term;
@@ -463,13 +476,16 @@ void main() {
     expect(service.wordOfTheDay?.term, isNot(firstDaily));
 
     // Inline search finds matching words and opens Library pre-filtered.
-    await tester.enterText(
-      find.widgetWithText(
-        TextField,
-        'Search vocabulary, meanings, or synonyms',
-      ),
-      'Catalyst',
+    final homeSearchField = find.widgetWithText(
+      TextField,
+      'Search vocabulary, meanings, or synonyms',
     );
+    await tester.scrollUntilVisible(
+      homeSearchField,
+      -200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.enterText(homeSearchField, 'Catalyst');
     await tester.pumpAndSettle();
     expect(find.text('See all in Library'), findsOneWidget);
 
@@ -898,5 +914,47 @@ void main() {
     expect(service.isDailyChallengeComplete, isFalse);
     await tester.scrollUntilVisible(find.text('0%'), -200);
     expect(find.text('0%'), findsOneWidget);
+  });
+
+  testWidgets('Learning progress screen shows quizzes, accuracy, and reset',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(420, 960);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final service = await createLoadedService(tester);
+    service.recordQuizResult(correct: 4, total: 5);
+    service.completeOnboarding();
+
+    await tester.pumpWidget(
+      LexivoApp(service: service, showSplash: false, showLogin: false),
+    );
+    await tester.pumpAndSettle();
+
+    // Open Learning Progress from AppBar icon button.
+    await tester.tap(find.byTooltip('Learning progress'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(LearningProgressScreen), findsOneWidget);
+    expect(find.text('QUIZ ACCURACY'), findsOneWidget);
+    expect(find.text('80%'), findsWidgets);
+    expect(find.text('4 of 5 correct'), findsOneWidget);
+    expect(find.text('Completed quizzes'), findsOneWidget);
+    expect(find.text('Correct answers'), findsOneWidget);
+    expect(find.text('Learned words'), findsOneWidget);
+
+    // Recent quiz history visible after scrolling.
+    await tester.scrollUntilVisible(find.text('4 / 5 correct'), 200);
+    expect(find.text('4 / 5 correct'), findsOneWidget);
+
+    // Reset stats clears quiz history.
+    await tester.tap(find.byTooltip('Reset progress stats'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Reset'));
+    await tester.pumpAndSettle();
+
+    expect(service.quizzesCompleted, 0);
+    expect(service.quizHistory, isEmpty);
   });
 }

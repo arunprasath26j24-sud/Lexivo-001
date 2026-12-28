@@ -8,6 +8,7 @@ import '../widgets/add_word_sheet.dart';
 import '../widgets/lexivo_logo.dart';
 import 'bookmarks_screen.dart';
 import 'home_screen.dart';
+import 'learning_progress_screen.dart';
 import 'library_screen.dart';
 import 'practice_screen.dart';
 import 'search_screen.dart';
@@ -66,6 +67,17 @@ class _AppShellState extends State<AppShell> {
           SnackBar(content: Text('Added "$term" to Lexivo.')),
         );
       },
+    );
+  }
+
+  void _openProgressScreen() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => LearningProgressScreen(
+          service: widget.service,
+          onOpenPractice: () => setState(() => _selectedIndex = 2),
+        ),
+      ),
     );
   }
 
@@ -160,6 +172,12 @@ class _AppShellState extends State<AppShell> {
             ],
           ),
           actions: [
+            if (_selectedIndex != 3)
+              IconButton(
+                tooltip: 'Learning progress',
+                onPressed: _openProgressScreen,
+                icon: const Icon(Icons.insights_outlined),
+              ),
             if (_selectedIndex != 3)
               ListenableBuilder(
                 listenable: widget.service,

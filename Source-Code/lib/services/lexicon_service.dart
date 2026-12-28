@@ -9,6 +9,21 @@ import '../theme/lexivo_colors.dart';
 
 enum LibraryFilter { all, saved, mastered, learning }
 
+@immutable
+class QuizAttempt {
+  const QuizAttempt({
+    required this.correct,
+    required this.total,
+    required this.completedAt,
+  });
+
+  final int correct;
+  final int total;
+  final DateTime completedAt;
+
+  int get percent => total == 0 ? 0 : ((correct / total) * 100).round();
+}
+
 class LexiconService extends ChangeNotifier {
   static const String seedAssetPath = 'assets/data/words.json';
 
@@ -23,6 +38,7 @@ class LexiconService extends ChangeNotifier {
   final List<WordEntry> _words = [];
   final List<String> _recentSearches = [];
   final List<String> _recentlyRevisitedIds = [];
+  final List<QuizAttempt> _quizHistory = [];
   final Set<String> _dailyChallengeCompletedIds = {};
   AppSettings _settings = const AppSettings();
   bool _isLoaded = false;
@@ -47,6 +63,10 @@ class LexiconService extends ChangeNotifier {
   double get quizAccuracy => _quizAttemptedTotal == 0
       ? 0
       : (_quizCorrectTotal / _quizAttemptedTotal).clamp(0.0, 1.0);
+  List<QuizAttempt> get quizHistory => List.unmodifiable(_quizHistory);
+
+  int masteredCountByCategory(LexivoCategory category) =>
+      _words.where((w) => w.category == category && w.isMastered).length;
 
   List<WordEntry> get words => List.unmodifiable(_words);
   List<WordEntry> get savedWords =>
@@ -435,6 +455,28 @@ class LexiconService extends ChangeNotifier {
     if (percent > _quizBestScorePercent) {
       _quizBestScorePercent = percent;
     }
+    _quizHistory.insert(
+      0,
+      QuizAttempt(
+        correct: correct,
+        total: total,
+        completedAt: DateTime.now(),
+      ),
+    );
+    if (_quizHistory.length > 10) {
+      _quizHistory.removeLast();
+    }
+    notifyListeners();
+  }
+
+  void resetProgressStats() {
+    _reviewedToday = 0;
+    _quizzesCompleted = 0;
+    _quizBestScorePercent = 0;
+    _quizCorrectTotal = 0;
+    _quizAttemptedTotal = 0;
+    _quizHistory.clear();
+    _dailyChallengeCompletedIds.clear();
     notifyListeners();
   }
 

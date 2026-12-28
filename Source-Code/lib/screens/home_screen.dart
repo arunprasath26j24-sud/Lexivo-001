@@ -10,6 +10,7 @@ import '../widgets/stat_card.dart';
 import '../widgets/word_card.dart';
 import 'daily_challenge_screen.dart';
 import 'fill_in_blanks_screen.dart';
+import 'learning_progress_screen.dart';
 import 'quiz_screen.dart';
 import 'search_screen.dart';
 import 'word_detail_screen.dart';
@@ -362,9 +363,30 @@ class _HomeScreenState extends State<HomeScreen> {
                   const SizedBox(height: LexivoSpacing.lg),
 
                   // 5. Learning Statistics
-                  Text(
-                    'Learning statistics',
-                    style: theme.textTheme.titleMedium,
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Learning statistics',
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.titleMedium,
+                        ),
+                      ),
+                      TextButton.icon(
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => LearningProgressScreen(
+                              service: service,
+                              onOpenPractice: widget.onOpenPractice,
+                            ),
+                          ),
+                        ),
+                        label: const Text('View progress'),
+                        icon: const Icon(Icons.chevron_right, size: 18),
+                        iconAlignment: IconAlignment.end,
+                      ),
+                    ],
                   ),
                   const SizedBox(height: LexivoSpacing.xs),
                   Card(
