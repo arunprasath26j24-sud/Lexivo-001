@@ -26,7 +26,9 @@ class _StoredAccount {
 
   final String email;
   String password;
-  final String displayName;
+  String displayName;
+  String learningGoal = 'Daily communication & fluency';
+  String bio = '';
 }
 
 /// Manages local authentication state for Lexivo.
@@ -131,6 +133,8 @@ class AuthService extends ChangeNotifier {
     _currentUser = UserProfile(
       email: account.email,
       displayName: account.displayName,
+      learningGoal: account.learningGoal,
+      bio: account.bio,
     );
     notifyListeners();
     return const AuthResult.success();
@@ -183,9 +187,45 @@ class AuthService extends ChangeNotifier {
     _currentUser = const UserProfile(
       email: 'guest@local',
       displayName: 'Guest Learner',
+      learningGoal: 'Explore Lexivo vocabulary',
       isGuest: true,
     );
     notifyListeners();
+  }
+
+  AuthResult updateProfile({
+    required String displayName,
+    String? learningGoal,
+    String? bio,
+  }) {
+    final user = _currentUser;
+    if (user == null) {
+      return const AuthResult.failure('No active user session.');
+    }
+    final nameError = validateDisplayName(displayName);
+    if (nameError != null) return AuthResult.failure(nameError);
+
+    final trimmedName = displayName.trim();
+    final trimmedGoal = (learningGoal ?? user.learningGoal).trim();
+    final trimmedBio = (bio ?? user.bio).trim();
+
+    _currentUser = user.copyWith(
+      displayName: trimmedName,
+      learningGoal: trimmedGoal,
+      bio: trimmedBio,
+    );
+
+    if (!user.isGuest) {
+      final account = _accounts[user.email];
+      if (account != null) {
+        account.displayName = trimmedName;
+        account.learningGoal = trimmedGoal;
+        account.bio = trimmedBio;
+      }
+    }
+
+    notifyListeners();
+    return const AuthResult.success();
   }
 
   void signOut() {

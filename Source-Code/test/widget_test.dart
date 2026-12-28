@@ -10,6 +10,7 @@ import 'package:lexivo/screens/learning_history_screen.dart';
 import 'package:lexivo/screens/learning_progress_screen.dart';
 import 'package:lexivo/screens/login_screen.dart';
 import 'package:lexivo/screens/onboarding_screen.dart';
+import 'package:lexivo/screens/profile_screen.dart';
 import 'package:lexivo/screens/quiz_screen.dart';
 import 'package:lexivo/screens/register_screen.dart';
 import 'package:lexivo/screens/search_screen.dart';
@@ -1001,5 +1002,59 @@ void main() {
 
     expect(service.learningHistory, isEmpty);
     expect(find.text('No learning history yet'), findsOneWidget);
+  });
+
+  testWidgets('User profile displays personal info, stats, and edits profile',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(420, 960);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final service = await createLoadedService(tester);
+    final authService = AuthService();
+    await authService.signIn(
+      email: AuthService.demoEmail,
+      password: AuthService.demoPassword,
+    );
+    service.recordQuizResult(correct: 4, total: 5);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ProfileScreen(
+          service: service,
+          authService: authService,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('User Profile'), findsOneWidget);
+    expect(find.text('Alex Rivera'), findsWidgets);
+    expect(find.text(AuthService.demoEmail), findsWidgets);
+    expect(find.text('Standard Account'), findsOneWidget);
+
+    await tester.scrollUntilVisible(find.text('Words learned'), 150);
+    expect(find.text('Words learned'), findsOneWidget);
+    expect(find.text('80%'), findsOneWidget);
+
+    // Edit profile updates personal info live.
+    await tester.tap(find.byTooltip('Edit profile'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Full name'),
+      'Alex Morgan',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Learning focus'),
+      'Business presentations',
+    );
+    await tester.tap(find.widgetWithText(FilledButton, 'Save'));
+    await tester.pumpAndSettle();
+
+    expect(authService.currentUser?.displayName, 'Alex Morgan');
+    expect(authService.currentUser?.learningGoal, 'Business presentations');
+    await tester.scrollUntilVisible(find.text('Alex Morgan'), -150);
+    expect(find.text('Alex Morgan'), findsWidgets);
   });
 }

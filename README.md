@@ -14,7 +14,7 @@ Common-Template/
 │   ├── lib/
 │   │   ├── main.dart         # App entry point, theme wiring, bootstrap
 │   │   ├── models/           # Data models (WordEntry, WordExample, LexivoCategory, AppSettings, UserProfile)
-│   │   ├── screens/          # Splash, Onboarding, Login, Register, Search, SavedWords, Quiz, FillInBlanks, DailyChallenge, LearningProgress, LearningHistory, AppShell, Home, Library, Practice, WordDetail, Settings
+│   │   ├── screens/          # Splash, Onboarding, Login, Register, Search, SavedWords, Quiz, FillInBlanks, DailyChallenge, LearningProgress, LearningHistory, Profile, AppShell, Home, Library, Practice, WordDetail, Settings
 │   │   ├── services/         # LexiconService (search, history, CRUD), AuthService
 │   │   ├── theme/            # Design system tokens (colors, spacing, typography, theme)
 │   │   └── widgets/          # Reusable UI (LexivoLogo, OnboardingIllustration, VocabularyFlashcard, WordCard, StatCard, AddWordSheet, ResponsiveContent)
@@ -52,6 +52,7 @@ Common-Template/
 - **Daily Vocabulary Challenge (`lib/screens/daily_challenge_screen.dart`)** — Daily curated set of 4 new words with pronunciations, meanings, beginner-friendly usage examples, bookmarking, **Mark Complete** buttons, a live **completion indicator** (circular percentage, step dots, and progress bar), **New Challenge Set** generator, and direct Home banner & Practice shortcuts.
 - **Learning Progress (`lib/screens/learning_progress_screen.dart`)** — Live analytics dashboard showing **quiz accuracy ring**, **completed quizzes**, **correct answers**, **learned words**, daily goal & challenge bars, **category mastery breakdown**, **recent quiz history**, quick practice actions, and **Reset progress stats** confirmation.
 - **Learning History (`lib/screens/learning_history_screen.dart`)** — Chronological timeline of previously studied words, reviewed flashcards, completed quizzes, Fill in the Blanks runs, and Daily Challenge completions, with live search, activity-type filter chips, tap-to-revisit navigation, swipe-to-delete, and **Clear history** confirmation.
+- **User Profile (`lib/screens/profile_screen.dart`)** — Displays personal information (avatar, display name, email, account type, learning focus, bio) with a live **Edit Profile** dialog, **learning statistics** (words learned, saved words, quizzes done, accuracy, daily goal & mastery summary), and working **account options** (Progress, History, Saved Words, Replay Onboarding, Sign out).
 - **Settings** — Live System / Light / Dark theme mode switcher, live Indigo / Teal / Rose / Amber accent color selector, adjustable daily review goal, reset starter lexicon action, and About dialog.
 
 ## Running Locally

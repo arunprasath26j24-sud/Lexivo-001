@@ -8,6 +8,7 @@ import '../widgets/lexivo_logo.dart';
 import '../widgets/responsive_layout.dart';
 import 'learning_history_screen.dart';
 import 'onboarding_screen.dart';
+import 'profile_screen.dart';
 import 'splash_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -103,6 +104,7 @@ class SettingsScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: LexivoSpacing.xs),
                 Card(
+                  clipBehavior: Clip.antiAlias,
                   child: ListTile(
                     contentPadding: const EdgeInsets.symmetric(
                       horizontal: LexivoSpacing.md,
@@ -116,6 +118,14 @@ class SettingsScreen extends StatelessWidget {
                     title: Text(user.displayName),
                     subtitle: Text(
                       user.isGuest ? 'Guest session' : user.email,
+                    ),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => ProfileScreen(
+                          service: service,
+                          authService: authService,
+                        ),
+                      ),
                     ),
                     trailing: OutlinedButton.icon(
                       onPressed: () => _confirmSignOut(context),

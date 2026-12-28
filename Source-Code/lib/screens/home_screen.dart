@@ -11,6 +11,7 @@ import '../widgets/word_card.dart';
 import 'daily_challenge_screen.dart';
 import 'fill_in_blanks_screen.dart';
 import 'learning_progress_screen.dart';
+import 'profile_screen.dart';
 import 'quiz_screen.dart';
 import 'search_screen.dart';
 import 'word_detail_screen.dart';
@@ -157,9 +158,17 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                       const SizedBox(width: LexivoSpacing.sm),
                       Tooltip(
-                        message: 'Account & settings',
+                        message: 'Open profile',
                         child: InkWell(
-                          onTap: widget.onOpenSettings,
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => ProfileScreen(
+                                service: widget.service,
+                                authService: widget.authService,
+                                onOpenPractice: widget.onOpenPractice,
+                              ),
+                            ),
+                          ),
                           customBorder: const CircleBorder(),
                           child: CircleAvatar(
                             radius: 22,
