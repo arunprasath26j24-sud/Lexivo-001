@@ -199,4 +199,16 @@ class LexiconService extends ChangeNotifier {
     _settings = _settings.copyWith(accent: accent);
     notifyListeners();
   }
+
+  void completeOnboarding() {
+    if (_settings.hasCompletedOnboarding) return;
+    _settings = _settings.copyWith(hasCompletedOnboarding: true);
+    notifyListeners();
+  }
+
+  void resetOnboarding() {
+    if (!_settings.hasCompletedOnboarding) return;
+    _settings = _settings.copyWith(hasCompletedOnboarding: false);
+    notifyListeners();
+  }
 }

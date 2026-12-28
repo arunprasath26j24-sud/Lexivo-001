@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:lexivo/main.dart';
+import 'package:lexivo/screens/onboarding_screen.dart';
 import 'package:lexivo/screens/splash_screen.dart';
 import 'package:lexivo/services/lexicon_service.dart';
 import 'package:lexivo/theme/lexivo_colors.dart';
@@ -14,7 +15,7 @@ void main() {
     return service;
   }
 
-  testWidgets('Splash screen shows logo, name, and transitions to app shell',
+  testWidgets('Splash screen shows logo, name, and transitions to onboarding',
       (WidgetTester tester) async {
     tester.view.physicalSize = const Size(420, 900);
     tester.view.devicePixelRatio = 1.0;
@@ -40,6 +41,64 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(SplashScreen), findsNothing);
+    expect(find.byType(OnboardingScreen), findsOneWidget);
+    expect(find.text('Learn a richer word every day'), findsOneWidget);
+  });
+
+  testWidgets('Onboarding supports Next, Back, Skip, and Get Started',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(420, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final service = await createLoadedService(tester);
+    await tester.pumpWidget(
+      LexivoApp(service: service, showSplash: false),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('1 / 4'), findsOneWidget);
+
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    expect(find.text('2 / 4'), findsOneWidget);
+    expect(find.text('Build your personal lexicon'), findsOneWidget);
+
+    await tester.tap(find.text('Back'));
+    await tester.pumpAndSettle();
+    expect(find.text('1 / 4'), findsOneWidget);
+
+    // Jump straight to slide 4 via dot indicator.
+    await tester.tap(find.bySemanticsLabel('Go to slide 4'));
+    await tester.pumpAndSettle();
+    expect(find.text('4 / 4'), findsOneWidget);
+    expect(find.text('Get Started'), findsOneWidget);
+
+    await tester.tap(find.text('Get Started'));
+    await tester.pumpAndSettle();
+
+    expect(service.settings.hasCompletedOnboarding, isTrue);
+    expect(find.text('WORD OF THE DAY'), findsOneWidget);
+  });
+
+  testWidgets('Onboarding Skip completes onboarding immediately',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(420, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final service = await createLoadedService(tester);
+    await tester.pumpWidget(
+      LexivoApp(service: service, showSplash: false),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Skip'));
+    await tester.pumpAndSettle();
+
+    expect(service.settings.hasCompletedOnboarding, isTrue);
     expect(find.text('WORD OF THE DAY'), findsOneWidget);
   });
 
@@ -51,6 +110,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     final service = await createLoadedService(tester);
+    service.completeOnboarding();
     await tester.pumpWidget(LexivoApp(service: service, showSplash: false));
     await tester.pumpAndSettle();
 
@@ -108,6 +168,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     final service = await createLoadedService(tester);
+    service.completeOnboarding();
     await tester.pumpWidget(LexivoApp(service: service, showSplash: false));
     await tester.pumpAndSettle();
 
@@ -124,6 +185,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     final service = await createLoadedService(tester);
+    service.completeOnboarding();
     await tester.pumpWidget(LexivoApp(service: service, showSplash: false));
     await tester.pumpAndSettle();
 

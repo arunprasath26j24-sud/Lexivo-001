@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'screens/app_shell.dart';
+import 'screens/onboarding_screen.dart';
 import 'screens/splash_screen.dart';
 import 'services/lexicon_service.dart';
 import 'theme/lexivo_theme.dart';
@@ -15,11 +16,15 @@ class LexivoApp extends StatefulWidget {
     super.key,
     this.service,
     this.showSplash = true,
+    this.showOnboarding,
     this.splashDuration = const Duration(milliseconds: 1400),
   });
 
   final LexiconService? service;
   final bool showSplash;
+
+  /// If null, follows `service.settings.hasCompletedOnboarding`.
+  final bool? showOnboarding;
   final Duration splashDuration;
 
   @override
@@ -98,6 +103,15 @@ class _LexivoAppState extends State<LexivoApp> {
             : 'Loading your lexicon...',
         duration: widget.splashDuration,
         onComplete: _onSplashComplete,
+      );
+    }
+
+    final shouldShowOnboarding =
+        widget.showOnboarding ?? !_service.settings.hasCompletedOnboarding;
+    if (shouldShowOnboarding) {
+      return OnboardingScreen(
+        key: const ValueKey('onboarding'),
+        onFinish: _service.completeOnboarding,
       );
     }
 

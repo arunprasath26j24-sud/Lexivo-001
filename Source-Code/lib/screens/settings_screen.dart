@@ -5,6 +5,7 @@ import '../theme/lexivo_colors.dart';
 import '../theme/lexivo_spacing.dart';
 import '../widgets/lexivo_logo.dart';
 import '../widgets/responsive_layout.dart';
+import 'onboarding_screen.dart';
 import 'splash_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -233,6 +234,26 @@ class SettingsScreen extends StatelessWidget {
                           builder: (routeContext) => SplashScreen(
                             statusText: 'Preview mode',
                             onClose: () => Navigator.of(routeContext).pop(),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const Divider(),
+                    ListTile(
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: LexivoSpacing.md,
+                        vertical: LexivoSpacing.xxs,
+                      ),
+                      leading: const Icon(Icons.explore_outlined),
+                      title: const Text('View onboarding'),
+                      subtitle: const Text(
+                        'Walk through Lexivo\'s vocabulary features',
+                      ),
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          fullscreenDialog: true,
+                          builder: (routeContext) => OnboardingScreen(
+                            onFinish: () => Navigator.of(routeContext).pop(),
                           ),
                         ),
                       ),
