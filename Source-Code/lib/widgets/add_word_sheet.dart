@@ -20,6 +20,7 @@ class AddWordSheet extends StatefulWidget {
     required String partOfSpeech,
     required String definition,
     required String example,
+    required WordDifficulty difficulty,
     required List<String> synonyms,
   }) onSave;
 
@@ -33,6 +34,7 @@ class AddWordSheet extends StatefulWidget {
       required String partOfSpeech,
       required String definition,
       required String example,
+      required WordDifficulty difficulty,
       required List<String> synonyms,
     }) onSave,
   }) {
@@ -61,6 +63,7 @@ class _AddWordSheetState extends State<AddWordSheet> {
   late final TextEditingController _exampleController;
   late final TextEditingController _synonymsController;
   late String _partOfSpeech;
+  late WordDifficulty _difficulty;
 
   bool get _isEditing => widget.initialWord != null;
 
@@ -82,6 +85,7 @@ class _AddWordSheetState extends State<AddWordSheet> {
             LexiconService.partsOfSpeech.contains(initial.partOfSpeech)
         ? initial.partOfSpeech
         : LexiconService.partsOfSpeech.first;
+    _difficulty = initial?.difficulty ?? WordDifficulty.intermediate;
   }
 
   @override
@@ -108,6 +112,7 @@ class _AddWordSheetState extends State<AddWordSheet> {
       partOfSpeech: _partOfSpeech,
       definition: _definitionController.text.trim(),
       example: _exampleController.text.trim(),
+      difficulty: _difficulty,
       synonyms: synonyms,
     );
     Navigator.of(context).pop();
@@ -141,7 +146,6 @@ class _AddWordSheetState extends State<AddWordSheet> {
                 decoration: const InputDecoration(
                   labelText: 'Word *',
                   hintText: 'e.g. Serendipity',
-                  border: OutlineInputBorder(),
                 ),
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) {
@@ -150,27 +154,25 @@ class _AddWordSheetState extends State<AddWordSheet> {
                   return null;
                 },
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: LexivoSpacing.sm),
               Row(
                 children: [
                   Expanded(
                     child: TextFormField(
                       controller: _phoneticController,
                       decoration: const InputDecoration(
-                        labelText: 'Phonetic',
+                        labelText: 'Pronunciation',
                         hintText: '/ˌser.ənˈdɪp.ɪ.ti/',
-                        border: OutlineInputBorder(),
                       ),
                     ),
                   ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: LexivoSpacing.sm),
                   Expanded(
                     child: DropdownButtonFormField<String>(
                       initialValue: _partOfSpeech,
                       isExpanded: true,
                       decoration: const InputDecoration(
                         labelText: 'Part of speech',
-                        border: OutlineInputBorder(),
                       ),
                       items: LexiconService.partsOfSpeech
                           .map(
@@ -189,15 +191,35 @@ class _AddWordSheetState extends State<AddWordSheet> {
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: LexivoSpacing.sm),
+              DropdownButtonFormField<WordDifficulty>(
+                initialValue: _difficulty,
+                isExpanded: true,
+                decoration: const InputDecoration(
+                  labelText: 'Difficulty',
+                ),
+                items: WordDifficulty.values
+                    .map(
+                      (diff) => DropdownMenuItem(
+                        value: diff,
+                        child: Text(diff.label),
+                      ),
+                    )
+                    .toList(growable: false),
+                onChanged: (value) {
+                  if (value != null) {
+                    setState(() => _difficulty = value);
+                  }
+                },
+              ),
+              const SizedBox(height: LexivoSpacing.sm),
               TextFormField(
                 controller: _definitionController,
                 maxLines: 2,
                 textCapitalization: TextCapitalization.sentences,
                 decoration: const InputDecoration(
-                  labelText: 'Definition *',
+                  labelText: 'Meaning *',
                   hintText: 'Clear, concise meaning of the word',
-                  border: OutlineInputBorder(),
                 ),
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) {
@@ -206,7 +228,7 @@ class _AddWordSheetState extends State<AddWordSheet> {
                   return null;
                 },
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: LexivoSpacing.sm),
               TextFormField(
                 controller: _exampleController,
                 maxLines: 2,
@@ -214,19 +236,17 @@ class _AddWordSheetState extends State<AddWordSheet> {
                 decoration: const InputDecoration(
                   labelText: 'Example sentence',
                   hintText: 'Use the word in context',
-                  border: OutlineInputBorder(),
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: LexivoSpacing.sm),
               TextFormField(
                 controller: _synonymsController,
                 decoration: const InputDecoration(
                   labelText: 'Synonyms (comma separated)',
                   hintText: 'chance, fortune, luck',
-                  border: OutlineInputBorder(),
                 ),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: LexivoSpacing.lg),
               Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
@@ -234,7 +254,7 @@ class _AddWordSheetState extends State<AddWordSheet> {
                     onPressed: () => Navigator.of(context).pop(),
                     child: const Text('Cancel'),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: LexivoSpacing.xs),
                   FilledButton.icon(
                     onPressed: _submit,
                     icon: Icon(_isEditing ? Icons.save_outlined : Icons.add),

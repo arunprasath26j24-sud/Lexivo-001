@@ -200,6 +200,7 @@ class LexiconService extends ChangeNotifier {
     required String partOfSpeech,
     required String definition,
     required String example,
+    WordDifficulty difficulty = WordDifficulty.intermediate,
     List<String> synonyms = const [],
   }) {
     _idCounter += 1;
@@ -210,6 +211,7 @@ class LexiconService extends ChangeNotifier {
       partOfSpeech: partOfSpeech,
       definition: definition.trim(),
       example: example.trim(),
+      difficulty: difficulty,
       synonyms: synonyms
           .map((s) => s.trim())
           .where((s) => s.isNotEmpty)
@@ -218,6 +220,14 @@ class LexiconService extends ChangeNotifier {
     _words.insert(0, entry);
     notifyListeners();
     return entry;
+  }
+
+  void setWordDifficulty(String id, WordDifficulty difficulty) {
+    final index = _words.indexWhere((w) => w.id == id);
+    if (index == -1) return;
+    if (_words[index].difficulty == difficulty) return;
+    _words[index] = _words[index].copyWith(difficulty: difficulty);
+    notifyListeners();
   }
 
   void updateWord(WordEntry updated) {

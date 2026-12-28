@@ -43,6 +43,7 @@ class _AppShellState extends State<AppShell> {
         required partOfSpeech,
         required definition,
         required example,
+        required difficulty,
         required synonyms,
       }) {
         widget.service.addWord(
@@ -51,6 +52,7 @@ class _AppShellState extends State<AppShell> {
           partOfSpeech: partOfSpeech,
           definition: definition,
           example: example,
+          difficulty: difficulty,
           synonyms: synonyms,
         );
         ScaffoldMessenger.of(context).showSnackBar(

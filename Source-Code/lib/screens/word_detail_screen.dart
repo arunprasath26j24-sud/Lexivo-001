@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../models/word_entry.dart';
 import '../services/lexicon_service.dart';
 import '../theme/lexivo_spacing.dart';
 import '../theme/lexivo_theme.dart';
 import '../widgets/add_word_sheet.dart';
 import '../widgets/responsive_layout.dart';
+import 'search_screen.dart';
 
+/// Detailed view of a single vocabulary entry showing meaning, pronunciation,
+/// part of speech, interactive difficulty selector, example usage, and synonyms.
 class WordDetailScreen extends StatelessWidget {
   const WordDetailScreen({
     super.key,
@@ -47,20 +51,45 @@ class WordDetailScreen extends StatelessWidget {
 
   Future<void> _copyEntry(
     BuildContext context,
-    String term,
-    String definition,
-    String example,
+    WordEntry word,
   ) async {
-    final buffer = StringBuffer('$term — $definition');
-    if (example.isNotEmpty) {
-      buffer.write('\nExample: $example');
+    final buffer = StringBuffer('${word.term} (${word.partOfSpeech})');
+    if (word.phonetic.isNotEmpty) {
+      buffer.write(' ${word.phonetic}');
+    }
+    buffer.write('\nDifficulty: ${word.difficulty.label}');
+    buffer.write('\nMeaning: ${word.definition}');
+    if (word.example.isNotEmpty) {
+      buffer.write('\nExample: "${word.example}"');
     }
     await Clipboard.setData(ClipboardData(text: buffer.toString()));
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Copied "$term" to clipboard.')),
+        SnackBar(content: Text('Copied "${word.term}" to clipboard.')),
       );
     }
+  }
+
+  Future<void> _copyPronunciation(
+    BuildContext context,
+    String term,
+    String phonetic,
+  ) async {
+    await Clipboard.setData(ClipboardData(text: '$term $phonetic'));
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Copied pronunciation: $phonetic')),
+      );
+    }
+  }
+
+  Color _difficultyColor(BuildContext context, WordDifficulty difficulty) {
+    final semantics = context.lexivoColors;
+    return switch (difficulty) {
+      WordDifficulty.beginner => semantics.success,
+      WordDifficulty.intermediate => semantics.warning,
+      WordDifficulty.advanced => Theme.of(context).colorScheme.error,
+    };
   }
 
   @override
@@ -81,6 +110,7 @@ class WordDetailScreen extends StatelessWidget {
         final theme = Theme.of(context);
         final scheme = theme.colorScheme;
         final semantics = context.lexivoColors;
+        final diffColor = _difficultyColor(context, word.difficulty);
 
         return Scaffold(
           appBar: AppBar(
@@ -88,12 +118,7 @@ class WordDetailScreen extends StatelessWidget {
             actions: [
               IconButton(
                 tooltip: 'Copy word',
-                onPressed: () => _copyEntry(
-                  context,
-                  word.term,
-                  word.definition,
-                  word.example,
-                ),
+                onPressed: () => _copyEntry(context, word),
                 icon: const Icon(Icons.copy_outlined),
               ),
               IconButton(
@@ -107,6 +132,7 @@ class WordDetailScreen extends StatelessWidget {
                     required partOfSpeech,
                     required definition,
                     required example,
+                    required difficulty,
                     required synonyms,
                   }) {
                     service.updateWord(
@@ -116,6 +142,7 @@ class WordDetailScreen extends StatelessWidget {
                         partOfSpeech: partOfSpeech,
                         definition: definition,
                         example: example,
+                        difficulty: difficulty,
                         synonyms: synonyms,
                       ),
                     );
@@ -138,6 +165,7 @@ class WordDetailScreen extends StatelessWidget {
             child: ListView(
               padding: const EdgeInsets.all(LexivoSpacing.lg),
               children: [
+                // Hero Header with term, part of speech, difficulty, pronunciation
                 Container(
                   padding: const EdgeInsets.all(LexivoSpacing.xl),
                   decoration: BoxDecoration(
@@ -158,22 +186,56 @@ class WordDetailScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: LexivoSpacing.sm,
-                          vertical: LexivoSpacing.xxs,
-                        ),
-                        decoration: BoxDecoration(
-                          color:
-                              scheme.onPrimaryContainer.withValues(alpha: 0.1),
-                          borderRadius: LexivoRadii.pillAll,
-                        ),
-                        child: Text(
-                          word.partOfSpeech,
-                          style: theme.textTheme.labelMedium?.copyWith(
-                            color: scheme.onPrimaryContainer,
+                      Wrap(
+                        spacing: LexivoSpacing.xs,
+                        runSpacing: LexivoSpacing.xs,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: LexivoSpacing.sm,
+                              vertical: LexivoSpacing.xxs,
+                            ),
+                            decoration: BoxDecoration(
+                              color: scheme.onPrimaryContainer
+                                  .withValues(alpha: 0.12),
+                              borderRadius: LexivoRadii.pillAll,
+                            ),
+                            child: Text(
+                              word.partOfSpeech,
+                              style: theme.textTheme.labelMedium?.copyWith(
+                                color: scheme.onPrimaryContainer,
+                              ),
+                            ),
                           ),
-                        ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: LexivoSpacing.sm,
+                              vertical: LexivoSpacing.xxs,
+                            ),
+                            decoration: BoxDecoration(
+                              color: diffColor.withValues(alpha: 0.16),
+                              borderRadius: LexivoRadii.pillAll,
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.signal_cellular_alt,
+                                  size: 14,
+                                  color: diffColor,
+                                ),
+                                const SizedBox(width: 4),
+                                Text(
+                                  word.difficulty.label,
+                                  style: theme.textTheme.labelMedium?.copyWith(
+                                    color: diffColor,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
                       ),
                       const SizedBox(height: LexivoSpacing.sm),
                       Text(
@@ -182,22 +244,41 @@ class WordDetailScreen extends StatelessWidget {
                           color: scheme.onPrimaryContainer,
                         ),
                       ),
-                      if (word.phonetic.isNotEmpty) ...[
-                        const SizedBox(height: LexivoSpacing.xxs),
-                        Text(
-                          word.phonetic,
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            color: scheme.onPrimaryContainer
-                                .withValues(alpha: 0.8),
-                            fontStyle: FontStyle.italic,
-                            fontWeight: FontWeight.w500,
+                      const SizedBox(height: LexivoSpacing.xs),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              word.phonetic.isNotEmpty
+                                  ? word.phonetic
+                                  : 'Pronunciation not set',
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                color: scheme.onPrimaryContainer
+                                    .withValues(alpha: 0.85),
+                                fontStyle: FontStyle.italic,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
                           ),
-                        ),
-                      ],
+                          if (word.phonetic.isNotEmpty)
+                            IconButton.filledTonal(
+                              tooltip: 'Copy pronunciation',
+                              onPressed: () => _copyPronunciation(
+                                context,
+                                word.term,
+                                word.phonetic,
+                              ),
+                              icon: const Icon(Icons.record_voice_over_outlined,
+                                  size: 18),
+                            ),
+                        ],
+                      ),
                     ],
                   ),
                 ),
                 const SizedBox(height: LexivoSpacing.md),
+
+                // Save & Mastered Controls
                 Row(
                   children: [
                     Expanded(
@@ -232,20 +313,136 @@ class WordDetailScreen extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: LexivoSpacing.xl),
+
+                // Meaning Section
                 Text(
-                  'DEFINITION',
+                  'MEANING',
                   style: theme.textTheme.labelSmall?.copyWith(
                     color: scheme.primary,
                     letterSpacing: 1.0,
                   ),
                 ),
                 const SizedBox(height: LexivoSpacing.xs),
-                Text(
-                  word.definition,
-                  style: theme.textTheme.bodyLarge,
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(LexivoSpacing.md),
+                    child: Text(
+                      word.definition,
+                      style: theme.textTheme.bodyLarge,
+                    ),
+                  ),
                 ),
+                const SizedBox(height: LexivoSpacing.lg),
+
+                // Quick Facts Grid (Pronunciation, Part of Speech, Difficulty)
+                Text(
+                  'WORD PROFILE',
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: scheme.primary,
+                    letterSpacing: 1.0,
+                  ),
+                ),
+                const SizedBox(height: LexivoSpacing.xs),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(LexivoSpacing.md),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: _InfoTile(
+                                label: 'Part of speech',
+                                value: word.partOfSpeech,
+                                icon: Icons.label_outline,
+                              ),
+                            ),
+                            const SizedBox(width: LexivoSpacing.sm),
+                            Expanded(
+                              child: _InfoTile(
+                                label: 'Pronunciation',
+                                value: word.phonetic.isNotEmpty
+                                    ? word.phonetic
+                                    : '—',
+                                icon: Icons.graphic_eq,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const Divider(height: LexivoSpacing.lg),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Expanded(
+                              child: Text(
+                                'Word difficulty',
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.titleSmall,
+                              ),
+                            ),
+                            const SizedBox(width: LexivoSpacing.xs),
+                            Text(
+                              '${word.difficulty.level}/3 · ${word.difficulty.label}',
+                              style: theme.textTheme.labelMedium?.copyWith(
+                                color: diffColor,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: LexivoSpacing.xs),
+                        Row(
+                          children: List.generate(3, (index) {
+                            final filled = index < word.difficulty.level;
+                            return Expanded(
+                              child: Container(
+                                height: 6,
+                                margin: EdgeInsets.only(
+                                  right: index < 2 ? LexivoSpacing.xs : 0,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: filled
+                                      ? diffColor
+                                      : scheme.outlineVariant,
+                                  borderRadius: LexivoRadii.pillAll,
+                                ),
+                              ),
+                            );
+                          }),
+                        ),
+                        const SizedBox(height: LexivoSpacing.sm),
+                        SizedBox(
+                          width: double.infinity,
+                          child: SegmentedButton<WordDifficulty>(
+                            segments: WordDifficulty.values
+                                .map(
+                                  (diff) => ButtonSegment(
+                                    value: diff,
+                                    label: Text(diff.label),
+                                  ),
+                                )
+                                .toList(growable: false),
+                            selected: {word.difficulty},
+                            onSelectionChanged: (selection) {
+                              if (selection.isNotEmpty) {
+                                service.setWordDifficulty(
+                                  word.id,
+                                  selection.first,
+                                );
+                              }
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+
                 if (word.example.isNotEmpty) ...[
-                  const SizedBox(height: LexivoSpacing.xl),
+                  const SizedBox(height: LexivoSpacing.lg),
                   Text(
                     'EXAMPLE',
                     style: theme.textTheme.labelSmall?.copyWith(
@@ -267,7 +464,7 @@ class WordDetailScreen extends StatelessWidget {
                   ),
                 ],
                 if (word.synonyms.isNotEmpty) ...[
-                  const SizedBox(height: LexivoSpacing.xl),
+                  const SizedBox(height: LexivoSpacing.lg),
                   Text(
                     'SYNONYMS',
                     style: theme.textTheme.labelSmall?.copyWith(
@@ -280,7 +477,21 @@ class WordDetailScreen extends StatelessWidget {
                     spacing: LexivoSpacing.xs,
                     runSpacing: LexivoSpacing.xs,
                     children: word.synonyms
-                        .map((syn) => Chip(label: Text(syn)))
+                        .map(
+                          (syn) => ActionChip(
+                            label: Text(syn),
+                            avatar: const Icon(Icons.search, size: 16),
+                            onPressed: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => SearchScreen(
+                                  service: service,
+                                  initialQuery: syn,
+                                  autofocus: false,
+                                ),
+                              ),
+                            ),
+                          ),
+                        )
                         .toList(growable: false),
                   ),
                 ],
@@ -289,6 +500,50 @@ class WordDetailScreen extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+class _InfoTile extends StatelessWidget {
+  const _InfoTile({
+    required this.label,
+    required this.value,
+    required this.icon,
+  });
+
+  final String label;
+  final String value;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Icon(icon, size: 15, color: scheme.primary),
+            const SizedBox(width: 4),
+            Flexible(
+              child: Text(
+                label,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.labelSmall,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 4),
+        Text(
+          value,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: theme.textTheme.titleSmall,
+        ),
+      ],
     );
   }
 }

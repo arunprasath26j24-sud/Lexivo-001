@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:lexivo/main.dart';
+import 'package:lexivo/models/word_entry.dart';
 import 'package:lexivo/screens/login_screen.dart';
 import 'package:lexivo/screens/onboarding_screen.dart';
 import 'package:lexivo/screens/register_screen.dart';
@@ -409,7 +410,7 @@ void main() {
       'Serendipity',
     );
     await tester.enterText(
-      find.widgetWithText(TextFormField, 'Definition *'),
+      find.widgetWithText(TextFormField, 'Meaning *'),
       'Finding valuable things by chance.',
     );
     await tester.tap(find.widgetWithText(FilledButton, 'Add Word'));
@@ -527,12 +528,47 @@ void main() {
     await tester.tap(find.text('Add "Zenith"'));
     await tester.pumpAndSettle();
     await tester.enterText(
-      find.widgetWithText(TextFormField, 'Definition *'),
+      find.widgetWithText(TextFormField, 'Meaning *'),
       'The time at which something is most powerful.',
     );
     await tester.tap(find.widgetWithText(FilledButton, 'Add Word'));
     await tester.pumpAndSettle();
 
     expect(find.text('1 result for "Zenith"'), findsOneWidget);
+  });
+
+  testWidgets('Word details shows meaning, pronunciation, POS, and difficulty',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(420, 960);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final service = await createLoadedService(tester);
+    service.completeOnboarding();
+
+    await tester.pumpWidget(
+      LexivoApp(service: service, showSplash: false, showLogin: false),
+    );
+    await tester.pumpAndSettle();
+
+    // Open Word Details from Home hero card.
+    await tester.tap(find.text('Explore word'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Word Details'), findsOneWidget);
+    expect(find.text('MEANING'), findsOneWidget);
+    expect(find.text('WORD PROFILE'), findsOneWidget);
+    expect(find.text('Ephemeral'), findsOneWidget);
+    expect(find.text('/ɪˈfɛm.ər.əl/'), findsWidgets);
+    expect(find.text('Adjective'), findsWidgets);
+    expect(find.text('Advanced'), findsWidgets);
+    expect(find.text('3/3 · Advanced'), findsOneWidget);
+
+    // Switch difficulty interactively to Beginner.
+    await tester.tap(find.text('Beginner'));
+    await tester.pumpAndSettle();
+    expect(find.text('1/3 · Beginner'), findsOneWidget);
+    expect(service.findById('w1')?.difficulty, WordDifficulty.beginner);
   });
 }
