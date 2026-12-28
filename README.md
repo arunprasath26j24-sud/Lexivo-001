@@ -72,4 +72,10 @@ flutter run                              # Connected Android device or emulator
 cd Source-Code
 flutter analyze
 flutter test
+flutter build web --release
 ```
+
+Latest verified results:
+- `flutter analyze`: **No issues found**
+- `flutter test`: **25 / 25 tests passing** (zero warnings, covering splash, onboarding, login/registration, home dashboard, search, word details, examples, categories, saved words/bookmarks, quiz modes, fill in the blanks, 3D flashcards, daily challenge, learning progress, learning history, user profile, settings, local persistence, UX state views, and word edit/delete/reset)
+- `flutter build web --release`: **Built `build/web` successfully** (Wasm dry run passed)

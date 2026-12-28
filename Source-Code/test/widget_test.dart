@@ -506,13 +506,17 @@ void main() {
     // Return to Home and tap a category to filter Library.
     await tester.tap(find.text('Home'));
     await tester.pumpAndSettle();
+    final dailyLifeCard = find.text('Daily life').first;
     await tester.scrollUntilVisible(
-      find.text('Daily life'),
+      dailyLifeCard,
       200,
       scrollable: find.byType(Scrollable).first,
     );
-    await tester.tap(find.text('Daily life').first);
+    await tester.ensureVisible(dailyLifeCard);
     await tester.pumpAndSettle();
+    await tester.tap(dailyLifeCard);
+    await tester.pumpAndSettle();
+    expect(find.text('Search words, definitions, or synonyms'), findsOneWidget);
     expect(find.text('Ephemeral'), findsWidgets);
     expect(find.text('Resilient'), findsWidgets);
   });
@@ -1223,5 +1227,65 @@ void main() {
     expect(find.text('Could not load data.'), findsOneWidget);
     await tester.tap(find.text('Try Again'));
     expect(retried, isTrue);
+  });
+
+  testWidgets('Word edit, delete, quiz mode switch, and resetToSeed work',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(420, 960);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    SharedPreferences.setMockInitialValues({});
+    final service = await createLoadedService(tester);
+    service.completeOnboarding();
+
+    await tester.pumpWidget(
+      LexivoApp(service: service, showSplash: false, showLogin: false),
+    );
+    await tester.pumpAndSettle();
+
+    // Open Word Details, edit the term, and verify update.
+    await tester.tap(find.text('Explore word'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Edit word'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Word *'),
+      'Ephemeral+',
+    );
+    await tester.tap(find.widgetWithText(FilledButton, 'Save Changes'));
+    await tester.pumpAndSettle();
+    expect(find.text('Ephemeral+'), findsWidgets);
+
+    // Delete word via confirmation dialog.
+    await tester.tap(find.byTooltip('Delete word'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
+    await tester.pumpAndSettle();
+    expect(service.totalCount, 9);
+
+    // Switch quiz mode between Word → Meaning and Meaning → Word.
+    await tester.pumpWidget(
+      MaterialApp(
+        home: QuizScreen(
+          service: service,
+          questionCount: 2,
+          deterministic: true,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('WHAT IS THE MEANING OF'), findsOneWidget);
+    await tester.tap(find.text('Meaning → Word'));
+    await tester.pumpAndSettle();
+    expect(find.text('WHICH WORD MATCHES'), findsOneWidget);
+
+    // resetToSeed restores original 10 words and clears quiz stats.
+    service.recordQuizResult(correct: 2, total: 2);
+    await tester.runAsync(service.resetToSeed);
+    expect(service.totalCount, 10);
+    expect(service.quizzesCompleted, 0);
+    expect(service.findById('w1')?.term, 'Ephemeral');
   });
 }
