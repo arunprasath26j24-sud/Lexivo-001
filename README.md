@@ -17,7 +17,7 @@ Common-Template/
 │   │   ├── screens/          # Splash, Onboarding, Login, Register, Search, SavedWords, Quiz, FillInBlanks, AppShell, Home, Library, Practice, WordDetail, Settings
 │   │   ├── services/         # LexiconService (search, history, CRUD), AuthService
 │   │   ├── theme/            # Design system tokens (colors, spacing, typography, theme)
-│   │   └── widgets/          # Reusable UI (LexivoLogo, OnboardingIllustration, WordCard, StatCard, AddWordSheet, ResponsiveContent)
+│   │   └── widgets/          # Reusable UI (LexivoLogo, OnboardingIllustration, VocabularyFlashcard, WordCard, StatCard, AddWordSheet, ResponsiveContent)
 │   ├── test/widget_test.dart # Widget tests for core flows and responsive layout
 │   └── pubspec.yaml          # Dependencies and asset declarations
 ├── assets/                   # Template screenshots folder
@@ -48,7 +48,7 @@ Common-Template/
 - **Saved Words / Bookmarks (`lib/screens/saved_words_screen.dart`)** — Dedicated screen to view, search, filter (status: All / Learning / Mastered + category chips), sort (A–Z), manage (swipe or tap removal with **Undo**, **Clear all** with Undo), and **revisit** bookmarked vocabulary with a live stats summary header, **Revisit** next-word action, **Recently Revisited** history chips, and a **Practice Saved** shortcut.
 - **Vocabulary Quiz (`lib/screens/quiz_screen.dart`)** — Interactive multiple-choice quiz with **4 options (A–D)** per question, two modes (**Word → Meaning** & **Meaning → Word**), instant right/wrong feedback banners with beginner explanations, live score & streak counters, quiz results summary with missed-word review links, and Retake support.
 - **Fill in the Blanks (`lib/screens/fill_in_blanks_screen.dart`)** — Complete real example sentences with inline blank highlighting, a 4-word bank, toggleable **Show hint** (part of speech, first letter & meaning), instant right/wrong feedback with usage explanation & full sentence, summary screen with missed-word links, and Play Again.
-- **Flashcard Practice** — Deck filters (All, Learning, Saved), tap-to-flip gradient cards, Previous/Next navigation, Still Learning / Mastered grading, and session summary with restart.
+- **Flashcard Practice (`lib/screens/practice_screen.dart` & `lib/widgets/vocabulary_flashcard.dart`)** — True **3D Y-axis flip animations** showing the word, category, part of speech, difficulty, and pronunciation on the front, and the meaning, beginner explanation, example sentence, and synonyms on the back. Includes deck filters (All, Learning, Saved), **Shuffle**, Previous/Next navigation, Still Learning / Mastered grading, and session summary with restart.
 - **Settings** — Live System / Light / Dark theme mode switcher, live Indigo / Teal / Rose / Amber accent color selector, adjustable daily review goal, reset starter lexicon action, and About dialog.
 
 ## Running Locally

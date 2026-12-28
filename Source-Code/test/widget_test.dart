@@ -15,6 +15,7 @@ import 'package:lexivo/services/auth_service.dart';
 import 'package:lexivo/services/lexicon_service.dart';
 import 'package:lexivo/theme/lexivo_colors.dart';
 import 'package:lexivo/widgets/lexivo_logo.dart';
+import 'package:lexivo/widgets/vocabulary_flashcard.dart';
 
 void main() {
   Future<LexiconService> createLoadedService(WidgetTester tester) async {
@@ -801,5 +802,41 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('You completed 1 of 2 sentences (50%)'), findsOneWidget);
     expect(find.text('Play Again'), findsOneWidget);
+  });
+
+  testWidgets('VocabularyFlashcard performs 3D flip between front and back',
+      (WidgetTester tester) async {
+    final service = await createLoadedService(tester);
+    final word = service.words.first;
+    var flipped = false;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: StatefulBuilder(
+            builder: (context, setState) => VocabularyFlashcard(
+              word: word,
+              isFlipped: flipped,
+              onTap: () => setState(() => flipped = !flipped),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Tap card to reveal definition'), findsOneWidget);
+    expect(find.text(word.definition), findsNothing);
+
+    await tester.tap(find.byType(VocabularyFlashcard));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Tap card to flip back'), findsOneWidget);
+    expect(find.text(word.definition), findsOneWidget);
+
+    await tester.tap(find.byType(VocabularyFlashcard));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Tap card to reveal definition'), findsOneWidget);
   });
 }
