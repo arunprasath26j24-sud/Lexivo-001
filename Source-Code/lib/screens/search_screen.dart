@@ -92,6 +92,7 @@ class _SearchScreenState extends State<SearchScreen> {
         required partOfSpeech,
         required definition,
         required example,
+        required simpleExplanation,
         required difficulty,
         required synonyms,
       }) {
@@ -101,6 +102,7 @@ class _SearchScreenState extends State<SearchScreen> {
           partOfSpeech: partOfSpeech,
           definition: definition,
           example: example,
+          simpleExplanation: simpleExplanation,
           difficulty: difficulty,
           synonyms: synonyms,
         );

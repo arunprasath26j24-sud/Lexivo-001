@@ -364,6 +364,16 @@ class _PracticeScreenState extends State<PracticeScreen> {
                               color: foreground,
                             ),
                           ),
+                          if (word.simpleExplanation.isNotEmpty) ...[
+                            const SizedBox(height: LexivoSpacing.sm),
+                            Text(
+                              word.simpleExplanation,
+                              textAlign: TextAlign.center,
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                color: foreground.withValues(alpha: 0.9),
+                              ),
+                            ),
+                          ],
                           if (word.example.isNotEmpty) ...[
                             const SizedBox(height: LexivoSpacing.sm),
                             Text(

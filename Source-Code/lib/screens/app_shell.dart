@@ -43,6 +43,7 @@ class _AppShellState extends State<AppShell> {
         required partOfSpeech,
         required definition,
         required example,
+        required simpleExplanation,
         required difficulty,
         required synonyms,
       }) {
@@ -52,6 +53,7 @@ class _AppShellState extends State<AppShell> {
           partOfSpeech: partOfSpeech,
           definition: definition,
           example: example,
+          simpleExplanation: simpleExplanation,
           difficulty: difficulty,
           synonyms: synonyms,
         );

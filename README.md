@@ -13,7 +13,7 @@ Common-Template/
 │   │   └── images/           # Image assets
 │   ├── lib/
 │   │   ├── main.dart         # App entry point, theme wiring, bootstrap
-│   │   ├── models/           # Data models (WordEntry, AppSettings, UserProfile)
+│   │   ├── models/           # Data models (WordEntry, WordExample, AppSettings, UserProfile)
 │   │   ├── screens/          # Splash, Onboarding, Login, Register, Search, AppShell, Home, Library, Practice, WordDetail, Settings
 │   │   ├── services/         # LexiconService (search, history, CRUD), AuthService
 │   │   ├── theme/            # Design system tokens (colors, spacing, typography, theme)
@@ -42,7 +42,8 @@ Common-Template/
 - **Home Dashboard (`lib/screens/home_screen.dart`)** — Time-aware greeting with user avatar (links to Settings), live search bar with instant inline matches and Library jump, gradient Daily Word hero card with shuffle & bookmark controls, horizontal vocabulary **Categories** with live counts (tap to filter Library), **Learning Statistics** (daily goal progress, overall mastery %, and clickable stat cards), quick actions, and responsive recent vocabulary list/grid.
 - **Vocabulary Search (`lib/screens/search_screen.dart`)** — Dedicated instant search across words, definitions, examples, parts of speech, and synonyms with match highlighting, status & category filters, relevance vs A–Z sorting, recent search history with delete/clear, quick suggestion chips, and one-tap **Add "`<query>`"** for missing terms.
 - **Library** — Live search across terms/definitions/synonyms, status filters (All, Saved, Learning, Mastered), part-of-speech filter chips, swipe-to-delete with Undo, and Add Word modal sheet.
-- **Word Details (`lib/screens/word_detail_screen.dart`)** — Rich word profile showing **meaning**, **pronunciation** (with quick copy button), **part of speech**, **word difficulty** meter (`Beginner` / `Intermediate` / `Advanced`) with live level switcher, example sentence, clickable synonym chips that launch instant search, Save & Mastered toggles, full-entry Copy, Edit sheet (with difficulty selector), and Delete confirmation.
+- **Word Details (`lib/screens/word_detail_screen.dart`)** — Rich word profile showing **meaning**, **simple explanation** for beginners, **pronunciation** (with quick copy button), **part of speech**, **word difficulty** meter (`Beginner` / `Intermediate` / `Advanced`) with live level switcher, numbered **examples & usage** sentences (each with a "Why it works" beginner explanation and Copy button), clickable synonym chips that launch instant search, Save & Mastered toggles, full-entry Copy, Edit sheet (with difficulty & simple explanation), and Delete confirmation.
+- **Vocabulary Examples (`assets/data/words.json`)** — Every starter vocabulary word includes a plain-English beginner explanation plus 2 relatable example sentences with simple usage notes (also shown on the back of Practice flashcards).
 - **Flashcard Practice** — Deck filters (All, Learning, Saved), tap-to-flip gradient cards, Previous/Next navigation, Still Learning / Mastered grading, and session summary with restart.
 - **Settings** — Live System / Light / Dark theme mode switcher, live Indigo / Teal / Rose / Amber accent color selector, adjustable daily review goal, reset starter lexicon action, and About dialog.
 

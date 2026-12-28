@@ -21,6 +21,40 @@ enum WordDifficulty {
 }
 
 @immutable
+class WordExample {
+  const WordExample({
+    required this.sentence,
+    required this.explanation,
+  });
+
+  final String sentence;
+  final String explanation;
+
+  factory WordExample.fromJson(Map<String, dynamic> json) {
+    return WordExample(
+      sentence: json['sentence'] as String? ?? '',
+      explanation: json['explanation'] as String? ?? '',
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'sentence': sentence,
+        'explanation': explanation,
+      };
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    return other is WordExample &&
+        other.sentence == sentence &&
+        other.explanation == explanation;
+  }
+
+  @override
+  int get hashCode => Object.hash(sentence, explanation);
+}
+
+@immutable
 class WordEntry {
   const WordEntry({
     required this.id,
@@ -29,6 +63,8 @@ class WordEntry {
     required this.partOfSpeech,
     required this.definition,
     required this.example,
+    this.simpleExplanation = '',
+    this.examples = const [],
     this.difficulty = WordDifficulty.intermediate,
     this.synonyms = const [],
     this.isSaved = false,
@@ -41,10 +77,26 @@ class WordEntry {
   final String partOfSpeech;
   final String definition;
   final String example;
+  final String simpleExplanation;
+  final List<WordExample> examples;
   final WordDifficulty difficulty;
   final List<String> synonyms;
   final bool isSaved;
   final bool isMastered;
+
+  /// All examples for display; falls back to the single [example] field.
+  List<WordExample> get allExamples {
+    if (examples.isNotEmpty) return examples;
+    if (example.trim().isNotEmpty) {
+      return [
+        WordExample(
+          sentence: example.trim(),
+          explanation: simpleExplanation.trim(),
+        ),
+      ];
+    }
+    return const [];
+  }
 
   WordEntry copyWith({
     String? id,
@@ -53,6 +105,8 @@ class WordEntry {
     String? partOfSpeech,
     String? definition,
     String? example,
+    String? simpleExplanation,
+    List<WordExample>? examples,
     WordDifficulty? difficulty,
     List<String>? synonyms,
     bool? isSaved,
@@ -65,6 +119,8 @@ class WordEntry {
       partOfSpeech: partOfSpeech ?? this.partOfSpeech,
       definition: definition ?? this.definition,
       example: example ?? this.example,
+      simpleExplanation: simpleExplanation ?? this.simpleExplanation,
+      examples: examples ?? this.examples,
       difficulty: difficulty ?? this.difficulty,
       synonyms: synonyms ?? this.synonyms,
       isSaved: isSaved ?? this.isSaved,
@@ -74,13 +130,26 @@ class WordEntry {
 
   factory WordEntry.fromJson(Map<String, dynamic> json) {
     final rawSynonyms = json['synonyms'];
+    final rawExamples = json['examples'];
+    final parsedExamples = rawExamples is List
+        ? rawExamples
+            .whereType<Map<String, dynamic>>()
+            .map(WordExample.fromJson)
+            .where((e) => e.sentence.trim().isNotEmpty)
+            .toList(growable: false)
+        : const <WordExample>[];
+    final legacyExample = json['example'] as String? ?? '';
     return WordEntry(
       id: json['id'] as String? ?? '',
       term: json['term'] as String? ?? '',
       phonetic: json['phonetic'] as String? ?? '',
       partOfSpeech: json['partOfSpeech'] as String? ?? 'Noun',
       definition: json['definition'] as String? ?? '',
-      example: json['example'] as String? ?? '',
+      example: legacyExample.isNotEmpty
+          ? legacyExample
+          : (parsedExamples.isNotEmpty ? parsedExamples.first.sentence : ''),
+      simpleExplanation: json['simpleExplanation'] as String? ?? '',
+      examples: parsedExamples,
       difficulty: WordDifficulty.fromString(json['difficulty'] as String?),
       synonyms: rawSynonyms is List
           ? rawSynonyms.map((e) => e.toString()).toList(growable: false)
@@ -97,6 +166,8 @@ class WordEntry {
         'partOfSpeech': partOfSpeech,
         'definition': definition,
         'example': example,
+        'simpleExplanation': simpleExplanation,
+        'examples': examples.map((e) => e.toJson()).toList(growable: false),
         'difficulty': difficulty.label,
         'synonyms': synonyms,
         'isSaved': isSaved,
@@ -113,6 +184,8 @@ class WordEntry {
         other.partOfSpeech == partOfSpeech &&
         other.definition == definition &&
         other.example == example &&
+        other.simpleExplanation == simpleExplanation &&
+        listEquals(other.examples, examples) &&
         other.difficulty == difficulty &&
         listEquals(other.synonyms, synonyms) &&
         other.isSaved == isSaved &&
@@ -127,6 +200,8 @@ class WordEntry {
         partOfSpeech,
         definition,
         example,
+        simpleExplanation,
+        Object.hashAll(examples),
         difficulty,
         Object.hashAll(synonyms),
         isSaved,

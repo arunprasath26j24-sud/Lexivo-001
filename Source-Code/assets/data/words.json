@@ -6,7 +6,18 @@
     "partOfSpeech": "Adjective",
     "difficulty": "Advanced",
     "definition": "Lasting for a very short time.",
+    "simpleExplanation": "Use this word for things that appear quickly and disappear soon after, like a rainbow or a passing trend.",
     "example": "Morning dew is ephemeral, vanishing soon after sunrise.",
+    "examples": [
+      {
+        "sentence": "Morning dew is ephemeral, vanishing soon after sunrise.",
+        "explanation": "Dew only stays on the grass for a short while before the sun dries it up."
+      },
+      {
+        "sentence": "Many social media trends are ephemeral and fade within a week.",
+        "explanation": "The trend is popular very briefly and then people move on to something else."
+      }
+    ],
     "synonyms": ["fleeting", "transient", "brief", "momentary"],
     "isSaved": true,
     "isMastered": false
@@ -18,7 +29,18 @@
     "partOfSpeech": "Adjective",
     "difficulty": "Intermediate",
     "definition": "Expressed clearly and easy to understand.",
+    "simpleExplanation": "When someone explains an idea in a simple, crystal-clear way, you can call their explanation lucid.",
     "example": "She gave a lucid explanation of the complex algorithm.",
+    "examples": [
+      {
+        "sentence": "She gave a lucid explanation of the complex algorithm.",
+        "explanation": "Even though the topic was hard, she made it easy for everyone to follow."
+      },
+      {
+        "sentence": "His lucid notes helped the whole class revise before the exam.",
+        "explanation": "The notes were written clearly with no confusing language."
+      }
+    ],
     "synonyms": ["clear", "intelligible", "coherent", "plain"],
     "isSaved": false,
     "isMastered": true
@@ -30,7 +52,18 @@
     "partOfSpeech": "Adjective",
     "difficulty": "Intermediate",
     "definition": "Able to withstand or recover quickly from difficult conditions.",
+    "simpleExplanation": "A resilient person bounces back after mistakes or hard days instead of giving up.",
     "example": "A resilient team adapts calmly when requirements shift.",
+    "examples": [
+      {
+        "sentence": "A resilient team adapts calmly when requirements shift.",
+        "explanation": "The team stays strong and keeps moving forward even when plans change."
+      },
+      {
+        "sentence": "After failing his first driving test, Leo stayed resilient and passed the next month.",
+        "explanation": "He recovered from disappointment and tried again."
+      }
+    ],
     "synonyms": ["adaptable", "tough", "buoyant", "hardy"],
     "isSaved": true,
     "isMastered": true
@@ -42,7 +75,18 @@
     "partOfSpeech": "Adjective",
     "difficulty": "Intermediate",
     "definition": "Dealing with things sensibly and realistically based on practical considerations.",
+    "simpleExplanation": "Being pragmatic means choosing what actually works in real life instead of only chasing perfect theories.",
     "example": "We took a pragmatic approach and shipped the core workflow first.",
+    "examples": [
+      {
+        "sentence": "We took a pragmatic approach and shipped the core workflow first.",
+        "explanation": "Instead of trying to build everything at once, they focused on the most useful part first."
+      },
+      {
+        "sentence": "Bringing an umbrella when the sky looks gray is a pragmatic habit.",
+        "explanation": "It is a sensible, practical choice based on what is likely to happen."
+      }
+    ],
     "synonyms": ["practical", "realistic", "sensible", "matter-of-fact"],
     "isSaved": false,
     "isMastered": false
@@ -54,7 +98,18 @@
     "partOfSpeech": "Adjective",
     "difficulty": "Advanced",
     "definition": "Present, appearing, or found everywhere.",
+    "simpleExplanation": "If something is so common that you see it almost everywhere you go, it is ubiquitous.",
     "example": "Smartphones have become ubiquitous in modern daily life.",
+    "examples": [
+      {
+        "sentence": "Smartphones have become ubiquitous in modern daily life.",
+        "explanation": "Almost everyone carries a smartphone everywhere today."
+      },
+      {
+        "sentence": "Coffee shops are ubiquitous in the downtown neighborhood.",
+        "explanation": "You can find a coffee shop on nearly every street corner."
+      }
+    ],
     "synonyms": ["omnipresent", "pervasive", "universal", "widespread"],
     "isSaved": false,
     "isMastered": false
@@ -66,7 +121,18 @@
     "partOfSpeech": "Adjective",
     "difficulty": "Intermediate",
     "definition": "Fluent or persuasive in speaking or writing.",
+    "simpleExplanation": "An eloquent speaker chooses words so well that people feel moved and clearly understand the message.",
     "example": "His eloquent remarks brought quiet focus to the room.",
+    "examples": [
+      {
+        "sentence": "His eloquent remarks brought quiet focus to the room.",
+        "explanation": "His speaking was graceful and convincing enough to hold everyone's attention."
+      },
+      {
+        "sentence": "Maya wrote an eloquent thank-you letter to her mentor.",
+        "explanation": "Her letter expressed gratitude smoothly and sincerely."
+      }
+    ],
     "synonyms": ["articulate", "expressive", "persuasive", "fluent"],
     "isSaved": true,
     "isMastered": false
@@ -78,7 +144,18 @@
     "partOfSpeech": "Verb",
     "difficulty": "Advanced",
     "definition": "Make less severe, serious, or painful.",
+    "simpleExplanation": "To mitigate a problem means to make it smaller or less harmful, even if you cannot erase it completely.",
     "example": "Automated tests help mitigate regressions during refactors.",
+    "examples": [
+      {
+        "sentence": "Automated tests help mitigate regressions during refactors.",
+        "explanation": "Tests reduce the risk of accidentally breaking working features when editing code."
+      },
+      {
+        "sentence": "Wearing sunscreen can mitigate the risk of sunburn.",
+        "explanation": "Sunscreen lowers how severe sun damage can be."
+      }
+    ],
     "synonyms": ["alleviate", "reduce", "ease", "soften"],
     "isSaved": false,
     "isMastered": false
@@ -90,7 +167,18 @@
     "partOfSpeech": "Noun",
     "difficulty": "Beginner",
     "definition": "A person or thing that precipitates an event or positive change.",
+    "simpleExplanation": "A catalyst is the spark that starts a big change or makes something happen faster.",
     "example": "Clear feedback acted as a catalyst for the redesign.",
+    "examples": [
+      {
+        "sentence": "Clear feedback acted as a catalyst for the redesign.",
+        "explanation": "Hearing honest feedback kicked off the decision to improve the design."
+      },
+      {
+        "sentence": "Reading one inspiring book became the catalyst for her new hobby.",
+        "explanation": "That single book sparked her interest and got her started."
+      }
+    ],
     "synonyms": ["spark", "stimulus", "trigger", "impetus"],
     "isSaved": false,
     "isMastered": false
@@ -102,7 +190,18 @@
     "partOfSpeech": "Adjective",
     "difficulty": "Beginner",
     "definition": "Giving a lot of information clearly and in a few words.",
+    "simpleExplanation": "Concise writing says everything important without wasting extra words.",
     "example": "Keep commit messages concise and focused on intent.",
+    "examples": [
+      {
+        "sentence": "Keep commit messages concise and focused on intent.",
+        "explanation": "Short, direct messages tell teammates what changed right away."
+      },
+      {
+        "sentence": "The teacher appreciated her concise summary of the chapter.",
+        "explanation": "She covered all key points in just a few clear sentences."
+      }
+    ],
     "synonyms": ["succinct", "brief", "compact", "terse"],
     "isSaved": false,
     "isMastered": true
@@ -114,7 +213,18 @@
     "partOfSpeech": "Verb",
     "difficulty": "Advanced",
     "definition": "Combine a number of things into a coherent whole.",
+    "simpleExplanation": "When you synthesize ideas, you blend pieces from different places into one clear, connected picture.",
     "example": "Good notes synthesize ideas from multiple sources.",
+    "examples": [
+      {
+        "sentence": "Good notes synthesize ideas from multiple sources.",
+        "explanation": "Instead of copying each article separately, you combine the main ideas together."
+      },
+      {
+        "sentence": "Our team synthesized customer feedback into three clear priorities.",
+        "explanation": "They grouped many comments into a short, organized action list."
+      }
+    ],
     "synonyms": ["combine", "integrate", "merge", "blend"],
     "isSaved": true,
     "isMastered": false

@@ -132,9 +132,32 @@ class WordDetailScreen extends StatelessWidget {
                     required partOfSpeech,
                     required definition,
                     required example,
+                    required simpleExplanation,
                     required difficulty,
                     required synonyms,
                   }) {
+                    final trimmedExample = example.trim();
+                    final trimmedExplanation = simpleExplanation.trim();
+                    final updatedExamples = word.examples.isNotEmpty
+                        ? [
+                            WordExample(
+                              sentence: trimmedExample.isNotEmpty
+                                  ? trimmedExample
+                                  : word.examples.first.sentence,
+                              explanation: trimmedExplanation.isNotEmpty
+                                  ? trimmedExplanation
+                                  : word.examples.first.explanation,
+                            ),
+                            ...word.examples.skip(1),
+                          ]
+                        : (trimmedExample.isEmpty
+                            ? const <WordExample>[]
+                            : [
+                                WordExample(
+                                  sentence: trimmedExample,
+                                  explanation: trimmedExplanation,
+                                ),
+                              ]);
                     service.updateWord(
                       word.copyWith(
                         term: term,
@@ -142,6 +165,8 @@ class WordDetailScreen extends StatelessWidget {
                         partOfSpeech: partOfSpeech,
                         definition: definition,
                         example: example,
+                        simpleExplanation: trimmedExplanation,
+                        examples: updatedExamples,
                         difficulty: difficulty,
                         synonyms: synonyms,
                       ),
@@ -332,6 +357,44 @@ class WordDetailScreen extends StatelessWidget {
                     ),
                   ),
                 ),
+                if (word.simpleExplanation.isNotEmpty) ...[
+                  const SizedBox(height: LexivoSpacing.lg),
+                  Text(
+                    'SIMPLE EXPLANATION',
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: semantics.info,
+                      letterSpacing: 1.0,
+                    ),
+                  ),
+                  const SizedBox(height: LexivoSpacing.xs),
+                  Container(
+                    padding: const EdgeInsets.all(LexivoSpacing.md),
+                    decoration: BoxDecoration(
+                      color: semantics.infoContainer,
+                      borderRadius: LexivoRadii.lgAll,
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(
+                          Icons.lightbulb_outline,
+                          color: semantics.onInfoContainer,
+                          size: 20,
+                        ),
+                        const SizedBox(width: LexivoSpacing.sm),
+                        Expanded(
+                          child: Text(
+                            word.simpleExplanation,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: semantics.onInfoContainer,
+                              height: 1.45,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
                 const SizedBox(height: LexivoSpacing.lg),
 
                 // Quick Facts Grid (Pronunciation, Part of Speech, Difficulty)
@@ -441,27 +504,92 @@ class WordDetailScreen extends StatelessWidget {
                   ),
                 ),
 
-                if (word.example.isNotEmpty) ...[
+                if (word.allExamples.isNotEmpty) ...[
                   const SizedBox(height: LexivoSpacing.lg),
                   Text(
-                    'EXAMPLE',
+                    'EXAMPLES & USAGE',
                     style: theme.textTheme.labelSmall?.copyWith(
                       color: scheme.primary,
                       letterSpacing: 1.0,
                     ),
                   ),
                   const SizedBox(height: LexivoSpacing.xs),
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(LexivoSpacing.md),
-                      child: Text(
-                        '"${word.example}"',
-                        style: theme.textTheme.bodyLarge?.copyWith(
-                          fontStyle: FontStyle.italic,
+                  for (var i = 0; i < word.allExamples.length; i++) ...[
+                    Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(LexivoSpacing.md),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                CircleAvatar(
+                                  radius: 12,
+                                  backgroundColor: scheme.primaryContainer,
+                                  foregroundColor: scheme.onPrimaryContainer,
+                                  child: Text(
+                                    '${i + 1}',
+                                    style: theme.textTheme.labelSmall?.copyWith(
+                                      color: scheme.onPrimaryContainer,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: LexivoSpacing.sm),
+                                Expanded(
+                                  child: Text(
+                                    '"${word.allExamples[i].sentence}"',
+                                    style: theme.textTheme.bodyLarge?.copyWith(
+                                      fontStyle: FontStyle.italic,
+                                    ),
+                                  ),
+                                ),
+                                IconButton(
+                                  tooltip: 'Copy example ${i + 1}',
+                                  visualDensity: VisualDensity.compact,
+                                  onPressed: () async {
+                                    await Clipboard.setData(
+                                      ClipboardData(
+                                        text: word.allExamples[i].sentence,
+                                      ),
+                                    );
+                                    if (context.mounted) {
+                                      ScaffoldMessenger.of(context)
+                                          .showSnackBar(
+                                        const SnackBar(
+                                          content: Text(
+                                            'Example copied to clipboard.',
+                                          ),
+                                        ),
+                                      );
+                                    }
+                                  },
+                                  icon: const Icon(
+                                    Icons.copy_outlined,
+                                    size: 18,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            if (word.allExamples[i].explanation.isNotEmpty) ...[
+                              const SizedBox(height: LexivoSpacing.xs),
+                              Padding(
+                                padding: const EdgeInsets.only(left: 36),
+                                child: Text(
+                                  'Why it works: ${word.allExamples[i].explanation}',
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: scheme.onSurfaceVariant,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ],
                         ),
                       ),
                     ),
-                  ),
+                    if (i < word.allExamples.length - 1)
+                      const SizedBox(height: LexivoSpacing.xs),
+                  ],
                 ],
                 if (word.synonyms.isNotEmpty) ...[
                   const SizedBox(height: LexivoSpacing.lg),

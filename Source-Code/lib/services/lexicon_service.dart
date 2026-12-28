@@ -200,17 +200,29 @@ class LexiconService extends ChangeNotifier {
     required String partOfSpeech,
     required String definition,
     required String example,
+    String simpleExplanation = '',
     WordDifficulty difficulty = WordDifficulty.intermediate,
     List<String> synonyms = const [],
   }) {
     _idCounter += 1;
+    final trimmedExample = example.trim();
+    final trimmedExplanation = simpleExplanation.trim();
     final entry = WordEntry(
       id: 'custom_$_idCounter',
       term: term.trim(),
       phonetic: phonetic.trim(),
       partOfSpeech: partOfSpeech,
       definition: definition.trim(),
-      example: example.trim(),
+      example: trimmedExample,
+      simpleExplanation: trimmedExplanation,
+      examples: trimmedExample.isEmpty
+          ? const []
+          : [
+              WordExample(
+                sentence: trimmedExample,
+                explanation: trimmedExplanation,
+              ),
+            ],
       difficulty: difficulty,
       synonyms: synonyms
           .map((s) => s.trim())

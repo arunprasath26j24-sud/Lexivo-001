@@ -570,5 +570,40 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('1/3 · Beginner'), findsOneWidget);
     expect(service.findById('w1')?.difficulty, WordDifficulty.beginner);
+
+    // Beginner explanation and multiple usage examples are shown.
+    expect(find.text('SIMPLE EXPLANATION'), findsOneWidget);
+    expect(find.text('EXAMPLES & USAGE'), findsOneWidget);
+    expect(find.textContaining('Why it works:'), findsWidgets);
+    await tester.scrollUntilVisible(
+      find.textContaining('social media trends are ephemeral'),
+      200,
+    );
+    expect(
+      find.textContaining('social media trends are ephemeral'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('Every starter word has a simple explanation and example usage',
+      (WidgetTester tester) async {
+    final service = await createLoadedService(tester);
+    expect(service.words, isNotEmpty);
+    for (final word in service.words) {
+      expect(
+        word.simpleExplanation.trim(),
+        isNotEmpty,
+        reason: '${word.term} is missing a simpleExplanation',
+      );
+      expect(
+        word.allExamples.length,
+        greaterThanOrEqualTo(2),
+        reason: '${word.term} should have at least 2 examples',
+      );
+      for (final example in word.allExamples) {
+        expect(example.sentence.trim(), isNotEmpty);
+        expect(example.explanation.trim(), isNotEmpty);
+      }
+    }
   });
 }
