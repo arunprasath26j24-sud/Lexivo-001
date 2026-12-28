@@ -8,6 +8,7 @@ import '../theme/lexivo_theme.dart';
 import '../widgets/responsive_layout.dart';
 import '../widgets/stat_card.dart';
 import '../widgets/word_card.dart';
+import 'fill_in_blanks_screen.dart';
 import 'quiz_screen.dart';
 import 'search_screen.dart';
 import 'word_detail_screen.dart';
@@ -508,6 +509,16 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                         icon: const Icon(Icons.quiz_outlined),
                         label: const Text('Take Quiz'),
+                      ),
+                      FilledButton.tonalIcon(
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) =>
+                                FillInBlanksScreen(service: service),
+                          ),
+                        ),
+                        icon: const Icon(Icons.edit_note),
+                        label: const Text('Fill Blanks'),
                       ),
                       OutlinedButton.icon(
                         onPressed: widget.onAddWord,

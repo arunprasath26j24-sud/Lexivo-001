@@ -5,6 +5,7 @@ import '../services/lexicon_service.dart';
 import '../theme/lexivo_spacing.dart';
 import '../theme/lexivo_theme.dart';
 import '../widgets/responsive_layout.dart';
+import 'fill_in_blanks_screen.dart';
 import 'quiz_screen.dart';
 
 class PracticeScreen extends StatefulWidget {
@@ -134,14 +135,29 @@ class _PracticeScreenState extends State<PracticeScreen> {
                 const SizedBox(height: LexivoSpacing.xs),
                 Align(
                   alignment: Alignment.centerRight,
-                  child: TextButton.icon(
-                    onPressed: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => QuizScreen(service: widget.service),
+                  child: Wrap(
+                    spacing: LexivoSpacing.xs,
+                    children: [
+                      TextButton.icon(
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) =>
+                                FillInBlanksScreen(service: widget.service),
+                          ),
+                        ),
+                        icon: const Icon(Icons.edit_note, size: 18),
+                        label: const Text('Fill Blanks'),
                       ),
-                    ),
-                    icon: const Icon(Icons.quiz_outlined, size: 18),
-                    label: const Text('Take Quiz'),
+                      TextButton.icon(
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => QuizScreen(service: widget.service),
+                          ),
+                        ),
+                        icon: const Icon(Icons.quiz_outlined, size: 18),
+                        label: const Text('Take Quiz'),
+                      ),
+                    ],
                   ),
                 ),
                 const SizedBox(height: LexivoSpacing.xs),

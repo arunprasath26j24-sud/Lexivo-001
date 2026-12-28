@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lexivo/main.dart';
 import 'package:lexivo/models/word_entry.dart';
 import 'package:lexivo/screens/bookmarks_screen.dart';
+import 'package:lexivo/screens/fill_in_blanks_screen.dart';
 import 'package:lexivo/screens/login_screen.dart';
 import 'package:lexivo/screens/onboarding_screen.dart';
 import 'package:lexivo/screens/quiz_screen.dart';
@@ -750,5 +751,55 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Question 1 of 2'), findsOneWidget);
     expect(find.text('Score: 0'), findsOneWidget);
+  });
+
+  testWidgets('Fill in the blanks masks term, shows hint, and scores answers',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(420, 960);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final service = await createLoadedService(tester);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: FillInBlanksScreen(
+          service: service,
+          questionCount: 2,
+          deterministic: true,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Sentence 1 of 2'), findsOneWidget);
+    expect(find.text('COMPLETE THE SENTENCE'), findsOneWidget);
+
+    // Hint reveals part of speech & first letter.
+    await tester.tap(find.text('Show hint'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Hint: Adjective'), findsOneWidget);
+
+    // Pick correct word (deterministic target #1 is Ephemeral).
+    await tester.tap(find.text('Ephemeral'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Spot on!'), findsOneWidget);
+    expect(find.text('Score: 1'), findsOneWidget);
+
+    await tester.scrollUntilVisible(find.text('Next Sentence'), 150);
+    await tester.tap(find.text('Next Sentence'));
+    await tester.pumpAndSettle();
+    expect(find.text('Sentence 2 of 2'), findsOneWidget);
+
+    // Pick wrong word to verify corrective feedback.
+    await tester.tap(find.text('Ephemeral'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('The correct word is "Lucid".'), findsOneWidget);
+
+    await tester.scrollUntilVisible(find.text('View Summary'), 150);
+    await tester.tap(find.text('View Summary'));
+    await tester.pumpAndSettle();
+    expect(find.text('You completed 1 of 2 sentences (50%)'), findsOneWidget);
+    expect(find.text('Play Again'), findsOneWidget);
   });
 }
