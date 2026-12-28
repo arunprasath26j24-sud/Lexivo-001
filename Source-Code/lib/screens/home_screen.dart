@@ -7,6 +7,7 @@ import '../theme/lexivo_spacing.dart';
 import '../theme/lexivo_theme.dart';
 import '../widgets/responsive_layout.dart';
 import '../widgets/stat_card.dart';
+import '../widgets/state_views.dart';
 import '../widgets/word_card.dart';
 import 'daily_challenge_screen.dart';
 import 'fill_in_blanks_screen.dart';
@@ -295,13 +296,15 @@ class _HomeScreenState extends State<HomeScreen> {
 
                   // 3. Daily Word Hero Card
                   if (featured != null) ...[
-                    _HeroWordCard(
-                      word: featured,
-                      onTap: () => _openWordDetail(context, featured.id),
-                      onToggleSaved: () => service.toggleSaved(featured.id),
-                      onNextWord: service.totalCount > 1
-                          ? service.cycleDailyWord
-                          : null,
+                    LexivoFadeIn(
+                      child: _HeroWordCard(
+                        word: featured,
+                        onTap: () => _openWordDetail(context, featured.id),
+                        onToggleSaved: () => service.toggleSaved(featured.id),
+                        onNextWord: service.totalCount > 1
+                            ? service.cycleDailyWord
+                            : null,
+                      ),
                     ),
                     const SizedBox(height: LexivoSpacing.md),
                   ],

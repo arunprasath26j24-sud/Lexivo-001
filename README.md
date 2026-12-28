@@ -17,7 +17,7 @@ Common-Template/
 │   │   ├── screens/          # Splash, Onboarding, Login, Register, Search, SavedWords, Quiz, FillInBlanks, DailyChallenge, LearningProgress, LearningHistory, Profile, AppShell, Home, Library, Practice, WordDetail, Settings
 │   │   ├── services/         # LexiconService (search, history, CRUD, persistence), AuthService, LocalStorageService
 │   │   ├── theme/            # Design system tokens (colors, spacing, typography, theme)
-│   │   └── widgets/          # Reusable UI (LexivoLogo, OnboardingIllustration, VocabularyFlashcard, WordCard, StatCard, AddWordSheet, ResponsiveContent)
+│   │   └── widgets/          # Reusable UI (LexivoLogo, OnboardingIllustration, VocabularyFlashcard, WordCard, StatCard, AddWordSheet, ResponsiveContent, StateViews)
 │   ├── test/widget_test.dart # Widget tests for core flows and responsive layout
 │   └── pubspec.yaml          # Dependencies and asset declarations
 ├── assets/                   # Template screenshots folder
@@ -55,6 +55,7 @@ Common-Template/
 - **User Profile (`lib/screens/profile_screen.dart`)** — Displays personal information (avatar, display name, email, account type, learning focus, bio) with a live **Edit Profile** dialog, **learning statistics** (words learned, saved words, quizzes done, accuracy, daily goal & mastery summary), and working **account options** (Progress, History, Saved Words, Replay Onboarding, Sign out).
 - **Settings (`lib/screens/settings_screen.dart`)** — Complete application settings covering **account settings** (User Profile link, validated Change password dialog for registered accounts, Sign out confirmation), **theme selection** (System / Light / Dark + Indigo / Teal / Rose / Amber accents), **notification preferences** (Daily reminders toggle, reminder `TimePicker`, Streak & quiz alerts, Weekly summary), **sound controls** (Sound effects, Auto-play pronunciation, Playback volume slider), adjustable daily review goal, learning history link, reset starter lexicon, splash/onboarding replays, and About dialog.
 - **Local Data Persistence (`lib/services/local_storage_service.dart`)** — Automatic offline-first JSON snapshot persistence via `shared_preferences` so **bookmarked words**, custom words, edits, difficulty ratings, **learning history**, **quiz progress & accuracy stats**, daily challenge state, recent searches, and app settings remain saved across app restarts on Android and Web.
+- **UX Polish (`lib/widgets/state_views.dart`)** — Reusable `LexivoFadeIn` entrance animations, smooth tab fade transitions, consistent `LexivoEmptyState`, `LexivoErrorState` with **Retry**, `LexivoLoadingView`, inline storage-error recovery banner, and full responsive layouts across compact and wide viewports.
 
 ## Running Locally
 

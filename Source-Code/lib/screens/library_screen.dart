@@ -4,6 +4,7 @@ import '../models/word_entry.dart';
 import '../services/lexicon_service.dart';
 import '../theme/lexivo_spacing.dart';
 import '../widgets/responsive_layout.dart';
+import '../widgets/state_views.dart';
 import '../widgets/word_card.dart';
 import 'word_detail_screen.dart';
 
@@ -109,9 +110,6 @@ class _LibraryScreenState extends State<LibraryScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-
     return ListenableBuilder(
       listenable: widget.service,
       builder: (context, _) {
@@ -259,40 +257,27 @@ class _LibraryScreenState extends State<LibraryScreen> {
                   const Divider(),
                   Expanded(
                     child: filtered.isEmpty
-                        ? Center(
-                            child: Padding(
-                              padding: const EdgeInsets.all(LexivoSpacing.xl),
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    Icons.search_off,
-                                    size: 48,
-                                    color: scheme.onSurfaceVariant,
+                        ? LexivoEmptyState(
+                            icon: hasActiveFilter
+                                ? Icons.search_off
+                                : Icons.library_books_outlined,
+                            title: hasActiveFilter
+                                ? 'No matching words'
+                                : 'Your library is empty',
+                            message: hasActiveFilter
+                                ? 'No words match your current search or filter chips. Try adjusting or resetting them.'
+                                : 'Add your first vocabulary word to start building your personal lexicon.',
+                            primaryAction: hasActiveFilter
+                                ? OutlinedButton.icon(
+                                    onPressed: _clearFilters,
+                                    icon: const Icon(Icons.filter_alt_off),
+                                    label: const Text('Reset filters'),
+                                  )
+                                : FilledButton.icon(
+                                    onPressed: widget.onAddWord,
+                                    icon: const Icon(Icons.add),
+                                    label: const Text('Add word'),
                                   ),
-                                  const SizedBox(height: LexivoSpacing.sm),
-                                  Text(
-                                    hasActiveFilter
-                                        ? 'No words match your current filters.'
-                                        : 'No words in your library yet.',
-                                    textAlign: TextAlign.center,
-                                    style: theme.textTheme.bodyLarge,
-                                  ),
-                                  const SizedBox(height: LexivoSpacing.md),
-                                  if (hasActiveFilter)
-                                    OutlinedButton(
-                                      onPressed: _clearFilters,
-                                      child: const Text('Reset filters'),
-                                    )
-                                  else
-                                    FilledButton.icon(
-                                      onPressed: widget.onAddWord,
-                                      icon: const Icon(Icons.add),
-                                      label: const Text('Add word'),
-                                    ),
-                                ],
-                              ),
-                            ),
                           )
                         : isWide
                             ? _buildResponsiveGrid(filtered, horizontalPad)

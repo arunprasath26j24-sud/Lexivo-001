@@ -5,6 +5,7 @@ import '../services/lexicon_service.dart';
 import '../theme/lexivo_spacing.dart';
 import '../theme/lexivo_theme.dart';
 import '../widgets/responsive_layout.dart';
+import '../widgets/state_views.dart';
 import '../widgets/word_card.dart';
 import 'word_detail_screen.dart';
 
@@ -183,38 +184,15 @@ class _SavedWordsScreenState extends State<SavedWordsScreen> {
           body: ResponsiveContent(
             maxWidth: LexivoBreakpoints.maxReadingWidth,
             child: totalSaved == 0
-                ? Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(LexivoSpacing.xl),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.bookmark_border,
-                            size: 64,
-                            color: scheme.onSurfaceVariant,
-                          ),
-                          const SizedBox(height: LexivoSpacing.md),
-                          Text(
-                            'No saved words yet',
-                            style: theme.textTheme.headlineSmall,
-                          ),
-                          const SizedBox(height: LexivoSpacing.xs),
-                          Text(
-                            'Tap the bookmark icon on any word card or detail screen to save and revisit your favourites here.',
-                            textAlign: TextAlign.center,
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              color: scheme.onSurfaceVariant,
-                            ),
-                          ),
-                          const SizedBox(height: LexivoSpacing.lg),
-                          FilledButton.icon(
-                            onPressed: () => Navigator.of(context).pop(),
-                            icon: const Icon(Icons.arrow_back),
-                            label: const Text('Browse vocabulary'),
-                          ),
-                        ],
-                      ),
+                ? LexivoEmptyState(
+                    icon: Icons.bookmark_border,
+                    title: 'No saved words yet',
+                    message:
+                        'Tap the bookmark icon on any word card or detail screen to save and revisit your favourites here.',
+                    primaryAction: FilledButton.icon(
+                      onPressed: () => Navigator.of(context).pop(),
+                      icon: const Icon(Icons.arrow_back),
+                      label: const Text('Browse vocabulary'),
                     ),
                   )
                 : Column(

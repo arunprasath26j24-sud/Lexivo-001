@@ -21,6 +21,7 @@ import 'package:lexivo/services/auth_service.dart';
 import 'package:lexivo/services/lexicon_service.dart';
 import 'package:lexivo/theme/lexivo_colors.dart';
 import 'package:lexivo/widgets/lexivo_logo.dart';
+import 'package:lexivo/widgets/state_views.dart';
 import 'package:lexivo/widgets/vocabulary_flashcard.dart';
 
 void main() {
@@ -1180,5 +1181,47 @@ void main() {
     expect(restarted.settings.dailyGoal, 12);
     expect(restarted.settings.weeklySummaryEnabled, isTrue);
     restarted.dispose();
+  });
+
+  testWidgets('UX state views render loading, empty, and retryable error',
+      (WidgetTester tester) async {
+    var retried = false;
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(body: LexivoLoadingView(label: 'Syncing words...')),
+      ),
+    );
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.text('Syncing words...'), findsOneWidget);
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: LexivoEmptyState(
+            icon: Icons.inbox_outlined,
+            title: 'Nothing here',
+            message: 'Try adding a word.',
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Nothing here'), findsOneWidget);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: LexivoErrorState(
+            message: 'Could not load data.',
+            onRetry: () => retried = true,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Could not load data.'), findsOneWidget);
+    await tester.tap(find.text('Try Again'));
+    expect(retried, isTrue);
   });
 }

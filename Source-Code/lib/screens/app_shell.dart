@@ -213,9 +213,50 @@ class _AppShellState extends State<AppShell> {
           ],
         );
 
-        final body = IndexedStack(
-          index: _selectedIndex,
-          children: pages,
+        final body = Column(
+          children: [
+            ListenableBuilder(
+              listenable: widget.service,
+              builder: (context, _) {
+                final err = widget.service.storageError;
+                if (err == null) return const SizedBox.shrink();
+                return MaterialBanner(
+                  backgroundColor:
+                      Theme.of(context).colorScheme.errorContainer,
+                  content: Text(
+                    err,
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.onErrorContainer,
+                    ),
+                  ),
+                  actions: [
+                    TextButton(
+                      onPressed: widget.service.persist,
+                      child: const Text('Retry'),
+                    ),
+                    TextButton(
+                      onPressed: widget.service.clearStorageError,
+                      child: const Text('Dismiss'),
+                    ),
+                  ],
+                );
+              },
+            ),
+            Expanded(
+              child: IndexedStack(
+                index: _selectedIndex,
+                children: [
+                  for (var i = 0; i < pages.length; i++)
+                    AnimatedOpacity(
+                      opacity: _selectedIndex == i ? 1.0 : 0.0,
+                      duration: const Duration(milliseconds: 180),
+                      curve: Curves.easeOutCubic,
+                      child: pages[i],
+                    ),
+                ],
+              ),
+            ),
+          ],
         );
 
         if (useRail) {

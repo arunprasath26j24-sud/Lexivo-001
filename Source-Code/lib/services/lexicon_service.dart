@@ -124,6 +124,7 @@ class LexiconService extends ChangeNotifier {
   AppSettings _settings = const AppSettings();
   bool _isLoaded = false;
   String? _loadError;
+  String? _storageError;
   int _reviewedToday = 0;
   int _dailyWordIndex = 0;
   int _dailyChallengeOffset = 0;
@@ -135,6 +136,13 @@ class LexiconService extends ChangeNotifier {
 
   bool get isLoaded => _isLoaded;
   String? get loadError => _loadError;
+  String? get storageError => _storageError;
+
+  void clearStorageError() {
+    if (_storageError == null) return;
+    _storageError = null;
+    notifyListeners();
+  }
   AppSettings get settings => _settings;
   int get reviewedToday => _reviewedToday;
   int get quizzesCompleted => _quizzesCompleted;
@@ -417,7 +425,20 @@ class LexiconService extends ChangeNotifier {
       };
 
   /// Persists the current state snapshot to local storage.
-  Future<bool> persist() => _storage.saveState(toSnapshotJson());
+  Future<bool> persist() async {
+    try {
+      final ok = await _storage.saveState(toSnapshotJson());
+      if (ok && _storageError != null) {
+        _storageError = null;
+        super.notifyListeners();
+      }
+      return ok;
+    } catch (e) {
+      _storageError = 'Could not save changes locally: $e';
+      super.notifyListeners();
+      return false;
+    }
+  }
 
   @override
   void notifyListeners() {
