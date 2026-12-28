@@ -8,6 +8,7 @@ import '../theme/lexivo_spacing.dart';
 import '../theme/lexivo_theme.dart';
 import '../widgets/responsive_layout.dart';
 import '../widgets/vocabulary_flashcard.dart';
+import 'daily_challenge_screen.dart';
 import 'fill_in_blanks_screen.dart';
 import 'quiz_screen.dart';
 
@@ -174,6 +175,16 @@ class _PracticeScreenState extends State<PracticeScreen> {
                           icon: const Icon(Icons.shuffle, size: 18),
                           label: const Text('Shuffle'),
                         ),
+                      TextButton.icon(
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) =>
+                                DailyChallengeScreen(service: widget.service),
+                          ),
+                        ),
+                        icon: const Icon(Icons.emoji_events_outlined, size: 18),
+                        label: const Text('Daily Challenge'),
+                      ),
                       TextButton.icon(
                         onPressed: () => Navigator.of(context).push(
                           MaterialPageRoute<void>(

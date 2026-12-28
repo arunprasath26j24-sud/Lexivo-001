@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lexivo/main.dart';
 import 'package:lexivo/models/word_entry.dart';
 import 'package:lexivo/screens/bookmarks_screen.dart';
+import 'package:lexivo/screens/daily_challenge_screen.dart';
 import 'package:lexivo/screens/fill_in_blanks_screen.dart';
 import 'package:lexivo/screens/login_screen.dart';
 import 'package:lexivo/screens/onboarding_screen.dart';
@@ -480,6 +481,11 @@ void main() {
     // Return to Home and tap a category to filter Library.
     await tester.tap(find.text('Home'));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Daily life'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(find.text('Daily life').first);
     await tester.pumpAndSettle();
     expect(find.text('Ephemeral'), findsWidgets);
@@ -838,5 +844,59 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Tap card to reveal definition'), findsOneWidget);
+  });
+
+  testWidgets('Daily vocabulary challenge tracks progress and completion',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(420, 960);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final service = await createLoadedService(tester);
+    service.completeOnboarding();
+
+    await tester.pumpWidget(
+      LexivoApp(service: service, showSplash: false, showLogin: false),
+    );
+    await tester.pumpAndSettle();
+
+    // Home displays the Daily Vocabulary Challenge banner.
+    expect(find.text('Daily Vocabulary Challenge'), findsOneWidget);
+    expect(find.text('0 of 4 new words completed'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Start'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Start'));
+    await tester.pumpAndSettle();
+    expect(find.byType(DailyChallengeScreen), findsOneWidget);
+    expect(find.text('0%'), findsOneWidget);
+    expect(find.text('0 of 4 completed'), findsOneWidget);
+
+    // Complete all 4 challenge words.
+    for (var i = 0; i < 4; i++) {
+      final markButton = find.text('Mark Complete').first;
+      await tester.scrollUntilVisible(markButton, 200);
+      await tester.tap(markButton);
+      await tester.pumpAndSettle();
+    }
+
+    expect(service.isDailyChallengeComplete, isTrue);
+    await tester.scrollUntilVisible(find.text('100%'), -200);
+    await tester.ensureVisible(find.text('New Challenge Set'));
+    await tester.pumpAndSettle();
+    expect(find.text('100%'), findsOneWidget);
+    expect(find.text('All 4 words completed!'), findsOneWidget);
+    expect(find.text('New Challenge Set'), findsOneWidget);
+
+    // New Challenge Set resets completion and rotates words.
+    await tester.tap(find.text('New Challenge Set'));
+    await tester.pumpAndSettle();
+    expect(service.isDailyChallengeComplete, isFalse);
+    await tester.scrollUntilVisible(find.text('0%'), -200);
+    expect(find.text('0%'), findsOneWidget);
   });
 }

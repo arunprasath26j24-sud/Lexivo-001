@@ -8,6 +8,7 @@ import '../theme/lexivo_theme.dart';
 import '../widgets/responsive_layout.dart';
 import '../widgets/stat_card.dart';
 import '../widgets/word_card.dart';
+import 'daily_challenge_screen.dart';
 import 'fill_in_blanks_screen.dart';
 import 'quiz_screen.dart';
 import 'search_screen.dart';
@@ -291,6 +292,23 @@ class _HomeScreenState extends State<HomeScreen> {
                       onNextWord: service.totalCount > 1
                           ? service.cycleDailyWord
                           : null,
+                    ),
+                    const SizedBox(height: LexivoSpacing.md),
+                  ],
+
+                  // 3b. Daily Vocabulary Challenge Banner
+                  if (service.dailyChallengeTotalCount > 0) ...[
+                    _DailyChallengeBanner(
+                      completed: service.dailyChallengeCompletedCount,
+                      total: service.dailyChallengeTotalCount,
+                      progress: service.dailyChallengeProgress,
+                      isComplete: service.isDailyChallengeComplete,
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) =>
+                              DailyChallengeScreen(service: service),
+                        ),
+                      ),
                     ),
                     const SizedBox(height: LexivoSpacing.lg),
                   ],
@@ -826,6 +844,96 @@ class _HeroWordCard extends StatelessWidget {
                 ),
               ],
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DailyChallengeBanner extends StatelessWidget {
+  const _DailyChallengeBanner({
+    required this.completed,
+    required this.total,
+    required this.progress,
+    required this.isComplete,
+    required this.onTap,
+  });
+
+  final int completed;
+  final int total;
+  final double progress;
+  final bool isComplete;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final semantics = context.lexivoColors;
+    final accent = isComplete ? semantics.success : scheme.primary;
+
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(LexivoSpacing.md),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: accent.withValues(alpha: 0.14),
+                      borderRadius: LexivoRadii.smAll,
+                    ),
+                    child: Icon(
+                      isComplete
+                          ? Icons.emoji_events
+                          : Icons.emoji_events_outlined,
+                      size: 20,
+                      color: accent,
+                    ),
+                  ),
+                  const SizedBox(width: LexivoSpacing.sm),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Daily Vocabulary Challenge',
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.titleSmall,
+                        ),
+                        Text(
+                          isComplete
+                              ? 'Completed all $total words today!'
+                              : '$completed of $total new words completed',
+                          style: theme.textTheme.bodySmall,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: LexivoSpacing.xs),
+                  FilledButton.tonal(
+                    onPressed: onTap,
+                    child: Text(isComplete ? 'Review' : 'Start'),
+                  ),
+                ],
+              ),
+              const SizedBox(height: LexivoSpacing.sm),
+              ClipRRect(
+                borderRadius: LexivoRadii.pillAll,
+                child: LinearProgressIndicator(
+                  value: progress,
+                  minHeight: 6,
+                  color: accent,
+                ),
+              ),
+            ],
           ),
         ),
       ),

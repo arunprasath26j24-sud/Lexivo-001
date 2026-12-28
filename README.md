@@ -14,7 +14,7 @@ Common-Template/
 │   ├── lib/
 │   │   ├── main.dart         # App entry point, theme wiring, bootstrap
 │   │   ├── models/           # Data models (WordEntry, WordExample, LexivoCategory, AppSettings, UserProfile)
-│   │   ├── screens/          # Splash, Onboarding, Login, Register, Search, SavedWords, Quiz, FillInBlanks, AppShell, Home, Library, Practice, WordDetail, Settings
+│   │   ├── screens/          # Splash, Onboarding, Login, Register, Search, SavedWords, Quiz, FillInBlanks, DailyChallenge, AppShell, Home, Library, Practice, WordDetail, Settings
 │   │   ├── services/         # LexiconService (search, history, CRUD), AuthService
 │   │   ├── theme/            # Design system tokens (colors, spacing, typography, theme)
 │   │   └── widgets/          # Reusable UI (LexivoLogo, OnboardingIllustration, VocabularyFlashcard, WordCard, StatCard, AddWordSheet, ResponsiveContent)
@@ -49,6 +49,7 @@ Common-Template/
 - **Vocabulary Quiz (`lib/screens/quiz_screen.dart`)** — Interactive multiple-choice quiz with **4 options (A–D)** per question, two modes (**Word → Meaning** & **Meaning → Word**), instant right/wrong feedback banners with beginner explanations, live score & streak counters, quiz results summary with missed-word review links, and Retake support.
 - **Fill in the Blanks (`lib/screens/fill_in_blanks_screen.dart`)** — Complete real example sentences with inline blank highlighting, a 4-word bank, toggleable **Show hint** (part of speech, first letter & meaning), instant right/wrong feedback with usage explanation & full sentence, summary screen with missed-word links, and Play Again.
 - **Flashcard Practice (`lib/screens/practice_screen.dart` & `lib/widgets/vocabulary_flashcard.dart`)** — True **3D Y-axis flip animations** showing the word, category, part of speech, difficulty, and pronunciation on the front, and the meaning, beginner explanation, example sentence, and synonyms on the back. Includes deck filters (All, Learning, Saved), **Shuffle**, Previous/Next navigation, Still Learning / Mastered grading, and session summary with restart.
+- **Daily Vocabulary Challenge (`lib/screens/daily_challenge_screen.dart`)** — Daily curated set of 4 new words with pronunciations, meanings, beginner-friendly usage examples, bookmarking, **Mark Complete** buttons, a live **completion indicator** (circular percentage, step dots, and progress bar), **New Challenge Set** generator, and direct Home banner & Practice shortcuts.
 - **Settings** — Live System / Light / Dark theme mode switcher, live Indigo / Teal / Rose / Amber accent color selector, adjustable daily review goal, reset starter lexicon action, and About dialog.
 
 ## Running Locally

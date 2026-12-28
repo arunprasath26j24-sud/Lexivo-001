@@ -23,11 +23,13 @@ class LexiconService extends ChangeNotifier {
   final List<WordEntry> _words = [];
   final List<String> _recentSearches = [];
   final List<String> _recentlyRevisitedIds = [];
+  final Set<String> _dailyChallengeCompletedIds = {};
   AppSettings _settings = const AppSettings();
   bool _isLoaded = false;
   String? _loadError;
   int _reviewedToday = 0;
   int _dailyWordIndex = 0;
+  int _dailyChallengeOffset = 0;
   int _quizzesCompleted = 0;
   int _quizBestScorePercent = 0;
   int _quizCorrectTotal = 0;
@@ -64,6 +66,57 @@ class LexiconService extends ChangeNotifier {
   int get savedCount => _words.where((w) => w.isSaved).length;
   int get masteredCount => _words.where((w) => w.isMastered).length;
   int get learningCount => _words.where((w) => !w.isMastered).length;
+
+  static const int dailyChallengeSize = 4;
+
+  List<WordEntry> get dailyChallengeWords {
+    if (_words.isEmpty) return const [];
+    final unmastered = _words.where((w) => !w.isMastered).toList();
+    final pool = unmastered.length >= dailyChallengeSize ? unmastered : _words;
+    final count = pool.length < dailyChallengeSize ? pool.length : dailyChallengeSize;
+    final start = (_dailyChallengeOffset * count) % pool.length;
+    final result = <WordEntry>[];
+    for (var i = 0; i < count; i++) {
+      result.add(pool[(start + i) % pool.length]);
+    }
+    return List.unmodifiable(result);
+  }
+
+  bool isDailyChallengeWordCompleted(String id) =>
+      _dailyChallengeCompletedIds.contains(id);
+
+  int get dailyChallengeTotalCount => dailyChallengeWords.length;
+
+  int get dailyChallengeCompletedCount => dailyChallengeWords
+      .where((w) => _dailyChallengeCompletedIds.contains(w.id))
+      .length;
+
+  double get dailyChallengeProgress {
+    final total = dailyChallengeTotalCount;
+    if (total == 0) return 0;
+    return (dailyChallengeCompletedCount / total).clamp(0.0, 1.0);
+  }
+
+  bool get isDailyChallengeComplete =>
+      dailyChallengeTotalCount > 0 &&
+      dailyChallengeCompletedCount >= dailyChallengeTotalCount;
+
+  void completeDailyChallengeWord(String id) {
+    if (findById(id) == null) return;
+    final added = _dailyChallengeCompletedIds.add(id);
+    if (added) {
+      _reviewedToday += 1;
+      notifyListeners();
+    }
+  }
+
+  void resetDailyChallenge({bool nextSet = false}) {
+    _dailyChallengeCompletedIds.clear();
+    if (nextSet) {
+      _dailyChallengeOffset += 1;
+    }
+    notifyListeners();
+  }
 
   WordEntry? get wordOfTheDay {
     if (_words.isEmpty) return null;
@@ -115,6 +168,8 @@ class LexiconService extends ChangeNotifier {
   Future<void> resetToSeed() async {
     _reviewedToday = 0;
     _dailyWordIndex = 0;
+    _dailyChallengeOffset = 0;
+    _dailyChallengeCompletedIds.clear();
     await initialize();
   }
 
