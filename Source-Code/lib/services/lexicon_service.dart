@@ -24,6 +24,37 @@ class QuizAttempt {
   int get percent => total == 0 ? 0 : ((correct / total) * 100).round();
 }
 
+enum LearningActivityType {
+  wordStudied('Word'),
+  flashcardReviewed('Flashcard'),
+  quizCompleted('Quiz'),
+  fillBlanksCompleted('Fill Blanks'),
+  challengeCompleted('Challenge');
+
+  const LearningActivityType(this.label);
+
+  final String label;
+}
+
+@immutable
+class LearningHistoryEntry {
+  const LearningHistoryEntry({
+    required this.id,
+    required this.type,
+    required this.title,
+    required this.subtitle,
+    required this.timestamp,
+    this.wordId,
+  });
+
+  final String id;
+  final LearningActivityType type;
+  final String title;
+  final String subtitle;
+  final DateTime timestamp;
+  final String? wordId;
+}
+
 class LexiconService extends ChangeNotifier {
   static const String seedAssetPath = 'assets/data/words.json';
 
@@ -39,7 +70,9 @@ class LexiconService extends ChangeNotifier {
   final List<String> _recentSearches = [];
   final List<String> _recentlyRevisitedIds = [];
   final List<QuizAttempt> _quizHistory = [];
+  final List<LearningHistoryEntry> _learningHistory = [];
   final Set<String> _dailyChallengeCompletedIds = {};
+  int _historyCounter = 0;
   AppSettings _settings = const AppSettings();
   bool _isLoaded = false;
   String? _loadError;
@@ -64,6 +97,43 @@ class LexiconService extends ChangeNotifier {
       ? 0
       : (_quizCorrectTotal / _quizAttemptedTotal).clamp(0.0, 1.0);
   List<QuizAttempt> get quizHistory => List.unmodifiable(_quizHistory);
+  List<LearningHistoryEntry> get learningHistory =>
+      List.unmodifiable(_learningHistory);
+
+  void _logHistory({
+    required LearningActivityType type,
+    required String title,
+    required String subtitle,
+    String? wordId,
+  }) {
+    _historyCounter += 1;
+    _learningHistory.insert(
+      0,
+      LearningHistoryEntry(
+        id: 'hist_$_historyCounter',
+        type: type,
+        title: title,
+        subtitle: subtitle,
+        timestamp: DateTime.now(),
+        wordId: wordId,
+      ),
+    );
+    if (_learningHistory.length > 50) {
+      _learningHistory.removeLast();
+    }
+  }
+
+  void removeHistoryEntry(String id) {
+    final before = _learningHistory.length;
+    _learningHistory.removeWhere((entry) => entry.id == id);
+    if (_learningHistory.length != before) notifyListeners();
+  }
+
+  void clearLearningHistory() {
+    if (_learningHistory.isEmpty) return;
+    _learningHistory.clear();
+    notifyListeners();
+  }
 
   int masteredCountByCategory(LexivoCategory category) =>
       _words.where((w) => w.category == category && w.isMastered).length;
@@ -122,10 +192,17 @@ class LexiconService extends ChangeNotifier {
       dailyChallengeCompletedCount >= dailyChallengeTotalCount;
 
   void completeDailyChallengeWord(String id) {
-    if (findById(id) == null) return;
+    final word = findById(id);
+    if (word == null) return;
     final added = _dailyChallengeCompletedIds.add(id);
     if (added) {
       _reviewedToday += 1;
+      _logHistory(
+        type: LearningActivityType.challengeCompleted,
+        title: word.term,
+        subtitle: 'Completed in Daily Challenge',
+        wordId: word.id,
+      );
       notifyListeners();
     }
   }
@@ -416,12 +493,19 @@ class LexiconService extends ChangeNotifier {
   }
 
   void markRevisited(String id) {
-    if (findById(id) == null) return;
+    final word = findById(id);
+    if (word == null) return;
     _recentlyRevisitedIds.remove(id);
     _recentlyRevisitedIds.insert(0, id);
     if (_recentlyRevisitedIds.length > 6) {
       _recentlyRevisitedIds.removeLast();
     }
+    _logHistory(
+      type: LearningActivityType.wordStudied,
+      title: word.term,
+      subtitle: word.definition,
+      wordId: word.id,
+    );
     notifyListeners();
   }
 
@@ -443,6 +527,23 @@ class LexiconService extends ChangeNotifier {
     final current = _words[index];
     _words[index] = current.copyWith(isMastered: mastered);
     _reviewedToday += 1;
+    _logHistory(
+      type: LearningActivityType.flashcardReviewed,
+      title: current.term,
+      subtitle: mastered ? 'Marked as mastered' : 'Needs more practice',
+      wordId: current.id,
+    );
+    notifyListeners();
+  }
+
+  void recordFillBlanksResult({required int correct, required int total}) {
+    if (total <= 0) return;
+    final percent = ((correct / total) * 100).round();
+    _logHistory(
+      type: LearningActivityType.fillBlanksCompleted,
+      title: 'Fill in the Blanks',
+      subtitle: 'Completed $correct/$total sentences ($percent%)',
+    );
     notifyListeners();
   }
 
@@ -466,6 +567,11 @@ class LexiconService extends ChangeNotifier {
     if (_quizHistory.length > 10) {
       _quizHistory.removeLast();
     }
+    _logHistory(
+      type: LearningActivityType.quizCompleted,
+      title: 'Vocabulary Quiz',
+      subtitle: 'Scored $correct/$total ($percent%)',
+    );
     notifyListeners();
   }
 
@@ -476,6 +582,7 @@ class LexiconService extends ChangeNotifier {
     _quizCorrectTotal = 0;
     _quizAttemptedTotal = 0;
     _quizHistory.clear();
+    _learningHistory.clear();
     _dailyChallengeCompletedIds.clear();
     notifyListeners();
   }

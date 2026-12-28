@@ -167,6 +167,10 @@ class _FillInBlanksScreenState extends State<FillInBlanksScreen> {
 
   void _next() {
     if (_currentIndex + 1 >= _questions.length) {
+      widget.service.recordFillBlanksResult(
+        correct: _score,
+        total: _questions.length,
+      );
       setState(() => _finished = true);
     } else {
       setState(() {

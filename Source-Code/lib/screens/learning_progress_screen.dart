@@ -6,6 +6,7 @@ import '../theme/lexivo_spacing.dart';
 import '../theme/lexivo_theme.dart';
 import '../widgets/responsive_layout.dart';
 import 'daily_challenge_screen.dart';
+import 'learning_history_screen.dart';
 import 'quiz_screen.dart';
 
 /// Learning progress dashboard showing completed quizzes, correct answers,
@@ -85,6 +86,15 @@ class LearningProgressScreen extends StatelessWidget {
           appBar: AppBar(
             title: const Text('Learning Progress'),
             actions: [
+              IconButton(
+                tooltip: 'Learning history',
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => LearningHistoryScreen(service: service),
+                  ),
+                ),
+                icon: const Icon(Icons.history),
+              ),
               IconButton(
                 tooltip: 'Reset progress stats',
                 onPressed: () => _confirmResetStats(context),
@@ -406,6 +416,16 @@ class LearningProgressScreen extends StatelessWidget {
                       ),
                       icon: const Icon(Icons.emoji_events_outlined),
                       label: const Text('Daily Challenge'),
+                    ),
+                    OutlinedButton.icon(
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) =>
+                              LearningHistoryScreen(service: service),
+                        ),
+                      ),
+                      icon: const Icon(Icons.history),
+                      label: const Text('View History'),
                     ),
                     if (onOpenPractice != null)
                       OutlinedButton.icon(

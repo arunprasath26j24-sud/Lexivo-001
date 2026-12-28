@@ -6,6 +6,7 @@ import 'package:lexivo/models/word_entry.dart';
 import 'package:lexivo/screens/bookmarks_screen.dart';
 import 'package:lexivo/screens/daily_challenge_screen.dart';
 import 'package:lexivo/screens/fill_in_blanks_screen.dart';
+import 'package:lexivo/screens/learning_history_screen.dart';
 import 'package:lexivo/screens/learning_progress_screen.dart';
 import 'package:lexivo/screens/login_screen.dart';
 import 'package:lexivo/screens/onboarding_screen.dart';
@@ -956,5 +957,49 @@ void main() {
 
     expect(service.quizzesCompleted, 0);
     expect(service.quizHistory, isEmpty);
+  });
+
+  testWidgets('Learning history records activities, filters, and clears',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(420, 960);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final service = await createLoadedService(tester);
+    service.markRevisited('w1');
+    service.recordQuizResult(correct: 4, total: 5);
+    service.recordFillBlanksResult(correct: 3, total: 4);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: LearningHistoryScreen(service: service),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Learning History'), findsOneWidget);
+    expect(find.text('All (3)'), findsOneWidget);
+    expect(find.text('Ephemeral'), findsOneWidget);
+    expect(find.text('Vocabulary Quiz'), findsOneWidget);
+    expect(find.text('Fill in the Blanks'), findsOneWidget);
+
+    // Filter by Quiz only.
+    final quizChip = find.widgetWithText(ChoiceChip, 'Quiz');
+    await tester.ensureVisible(quizChip);
+    await tester.pumpAndSettle();
+    await tester.tap(quizChip);
+    await tester.pumpAndSettle();
+    expect(find.text('Vocabulary Quiz'), findsOneWidget);
+    expect(find.text('Ephemeral'), findsNothing);
+
+    // Clear history confirmation dialog.
+    await tester.tap(find.byTooltip('Clear history'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Clear'));
+    await tester.pumpAndSettle();
+
+    expect(service.learningHistory, isEmpty);
+    expect(find.text('No learning history yet'), findsOneWidget);
   });
 }

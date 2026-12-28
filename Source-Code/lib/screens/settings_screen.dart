@@ -6,6 +6,7 @@ import '../theme/lexivo_colors.dart';
 import '../theme/lexivo_spacing.dart';
 import '../widgets/lexivo_logo.dart';
 import '../widgets/responsive_layout.dart';
+import 'learning_history_screen.dart';
 import 'onboarding_screen.dart';
 import 'splash_screen.dart';
 
@@ -255,18 +256,42 @@ class SettingsScreen extends StatelessWidget {
               ),
               const SizedBox(height: LexivoSpacing.xs),
               Card(
-                child: ListTile(
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: LexivoSpacing.md,
-                    vertical: LexivoSpacing.xxs,
-                  ),
-                  leading: const Icon(Icons.restart_alt),
-                  title: const Text('Reset starter lexicon'),
-                  subtitle: Text(
-                    'Reload ${LexiconService.seedAssetPath} '
-                    '(${service.totalCount} words currently loaded)',
-                  ),
-                  onTap: () => _confirmReset(context),
+                child: Column(
+                  children: [
+                    ListTile(
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: LexivoSpacing.md,
+                        vertical: LexivoSpacing.xxs,
+                      ),
+                      leading: const Icon(Icons.history),
+                      title: const Text('Learning history'),
+                      subtitle: Text(
+                        '${service.learningHistory.length} recorded '
+                        '${service.learningHistory.length == 1 ? 'activity' : 'activities'}',
+                      ),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) =>
+                              LearningHistoryScreen(service: service),
+                        ),
+                      ),
+                    ),
+                    const Divider(),
+                    ListTile(
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: LexivoSpacing.md,
+                        vertical: LexivoSpacing.xxs,
+                      ),
+                      leading: const Icon(Icons.restart_alt),
+                      title: const Text('Reset starter lexicon'),
+                      subtitle: Text(
+                        'Reload ${LexiconService.seedAssetPath} '
+                        '(${service.totalCount} words currently loaded)',
+                      ),
+                      onTap: () => _confirmReset(context),
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(height: LexivoSpacing.xl),
