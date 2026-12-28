@@ -4,7 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:lexivo/main.dart';
 import 'package:lexivo/models/word_entry.dart';
-import 'package:lexivo/screens/bookmarks_screen.dart';
+import 'package:lexivo/screens/saved_words_screen.dart';
 import 'package:lexivo/screens/daily_challenge_screen.dart';
 import 'package:lexivo/screens/fill_in_blanks_screen.dart';
 import 'package:lexivo/screens/learning_history_screen.dart';
@@ -682,7 +682,7 @@ void main() {
     // Open SavedWordsScreen from top AppBar badge button.
     await tester.tap(find.byTooltip('Bookmarks'));
     await tester.pumpAndSettle();
-    expect(find.byType(BookmarksScreen), findsOneWidget);
+    expect(find.byType(SavedWordsScreen), findsOneWidget);
     expect(find.text('Saved Words (4)'), findsOneWidget);
 
     // Search inside saved words works live.

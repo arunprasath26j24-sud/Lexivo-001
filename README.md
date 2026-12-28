@@ -1,81 +1,126 @@
 # Lexivo
 
-Lexivo is a Flutter vocabulary builder and flashcard trainer with a clean, modular architecture, a cohesive responsive Material 3 design system, and an offline starter lexicon.
+**Lexivo** is a complete, offline-first Flutter vocabulary builder, flashcard trainer, and quiz application crafted with Material 3 design, responsive layouts, smooth animations, and local persistence.
+
+- **Package ID:** `com.lexivo.lexivo`
+- **Version:** `1.0.0+1`
+- **Platforms:** Android & Web
+- **Demo Account:** `demo@lexivo.app` / `Lexivo123` (or **Continue as Guest**)
+
+---
 
 ## Project Structure
 
 ```text
 Common-Template/
-├── Source-Code/              # Flutter application root
+├── Source-Code/                         # Flutter application root
+│   ├── android/                         # Android host project (label: Lexivo)
+│   ├── web/                             # Web host project
 │   ├── assets/
-│   │   ├── data/words.json   # Starter vocabulary dataset
-│   │   ├── icons/            # App icon assets
-│   │   └── images/           # Image assets
+│   │   ├── data/words.json              # Offline starter vocabulary dataset (10 curated words)
+│   │   ├── icons/                       # App icon assets
+│   │   └── images/                      # Image assets
 │   ├── lib/
-│   │   ├── main.dart         # App entry point, theme wiring, bootstrap
-│   │   ├── models/           # Data models (WordEntry, WordExample, LexivoCategory, AppSettings, UserProfile)
-│   │   ├── screens/          # Splash, Onboarding, Login, Register, Search, SavedWords, Quiz, FillInBlanks, DailyChallenge, LearningProgress, LearningHistory, Profile, AppShell, Home, Library, Practice, WordDetail, Settings
-│   │   ├── services/         # LexiconService (search, history, CRUD, persistence), AuthService, LocalStorageService
-│   │   ├── theme/            # Design system tokens (colors, spacing, typography, theme)
-│   │   └── widgets/          # Reusable UI (LexivoLogo, OnboardingIllustration, VocabularyFlashcard, WordCard, StatCard, AddWordSheet, ResponsiveContent, StateViews)
-│   ├── test/widget_test.dart # Widget tests for core flows and responsive layout
-│   └── pubspec.yaml          # Dependencies and asset declarations
-├── assets/                   # Template screenshots folder
-├── apk/                      # Release APK/AAB output folder
-└── setup/                    # Template tooling and commit helpers
+│   │   ├── main.dart                    # Entry point & app startup flow (Splash → Onboarding → Auth → Shell)
+│   │   ├── models/
+│   │   │   ├── app_settings.dart        # Theme, accent, goal, notification & sound preferences (+ JSON)
+│   │   │   ├── user_profile.dart        # Account profile model with initials, goal & bio
+│   │   │   └── word_entry.dart          # WordEntry, WordExample, WordDifficulty & LexivoCategory
+│   │   ├── services/
+│   │   │   ├── auth_service.dart        # Local authentication, validation, registration & password change
+│   │   │   ├── lexicon_service.dart     # Core state, CRUD, search, quiz/challenge stats, history & auto-save
+│   │   │   └── local_storage_service.dart # SharedPreferences JSON snapshot persistence
+│   │   ├── theme/
+│   │   │   ├── lexivo_colors.dart       # Light/dark surfaces, semantic ThemeExtension & 4 accents
+│   │   │   ├── lexivo_spacing.dart      # 4dp spacing scale, radii & responsive breakpoints
+│   │   │   ├── lexivo_typography.dart   # Material 3 typography scale (tabular numerals)
+│   │   │   └── lexivo_theme.dart        # Unified ThemeData builder
+│   │   ├── widgets/
+│   │   │   ├── add_word_sheet.dart      # Modal form for adding/editing words
+│   │   │   ├── lexivo_logo.dart         # CustomPainter vector brand mark
+│   │   │   ├── onboarding_illustration.dart # 4 theme-aware vector onboarding illustrations
+│   │   │   ├── responsive_layout.dart   # Max-width responsive content wrapper
+│   │   │   ├── state_views.dart         # LexivoFadeIn, EmptyState, ErrorState & LoadingView
+│   │   │   ├── stat_card.dart           # Clickable KPI statistic card
+│   │   │   ├── vocabulary_flashcard.dart # True 3D Y-axis flipping flashcard widget
+│   │   │   └── word_card.dart           # Reusable word row/grid card
+│   │   └── screens/
+│   │       ├── splash_screen.dart       # Animated splash screen with sliding loader & retry
+│   │       ├── onboarding_screen.dart   # 4-slide feature walkthrough
+│   │       ├── login_screen.dart        # Validated login with show/hide password, demo & guest mode
+│   │       ├── register_screen.dart     # Registration with password strength meter
+│   │       ├── app_shell.dart           # Adaptive NavigationBar / NavigationRail shell
+│   │       ├── home_screen.dart         # Greeting, search, daily word, challenge, categories & stats
+│   │       ├── library_screen.dart      # Full word list with search, filters & swipe-to-delete
+│   │       ├── search_screen.dart       # Dedicated instant search with highlights & history
+│   │       ├── word_detail_screen.dart  # Meaning, pronunciation, POS, difficulty, examples & synonyms
+│   │       ├── saved_words_screen.dart  # Bookmarked words with search, revisit & Undo
+│   │       ├── practice_screen.dart     # Flashcard deck trainer with shuffle & grading
+│   │       ├── quiz_screen.dart         # 4-option multiple-choice quiz with instant feedback
+│   │       ├── fill_in_blanks_screen.dart # Sentence completion with hints & word bank
+│   │       ├── daily_challenge_screen.dart # Curated 4-word daily challenge & completion ring
+│   │       ├── learning_progress_screen.dart # Quiz accuracy, mastery bars & category breakdown
+│   │       ├── learning_history_screen.dart # Searchable activity timeline with revisit & clear
+│   │       ├── profile_screen.dart      # Personal info, edit dialog, stats & account options
+│   │       └── settings_screen.dart     # Account, theme, accent, notifications, sound & data
+│   ├── test/widget_test.dart            # 25 comprehensive widget & persistence tests
+│   └── pubspec.yaml                     # Dependencies (`shared_preferences`, `cupertino_icons`)
+├── apk/                                 # Generated release APK output (`lexivo-1.0.0.apk`)
+├── assets/                              # Template assets / screenshots
+└── setup/                               # Template tooling
 ```
 
-## Design System
+---
 
-- **Colors & Accents (`lib/theme/lexivo_colors.dart`)** — Refined light (`#F5F6FA` canvas) and dark (`#0D1017` canvas) surfaces, semantic status colors (`success`, `warning`, `info`) via `ThemeExtension`, and 4 live-switchable brand accents (**Indigo**, **Teal**, **Rose**, **Amber**).
-- **Spacing, Radii & Breakpoints (`lib/theme/lexivo_spacing.dart`)** — 4dp spacing scale (`xxs` 4dp to `xxxl` 48dp), consistent corner radii (`sm` 10dp to `xl` 24dp and `pill`), and responsive breakpoints (`medium: 600`, `expanded: 1024`).
-- **Typography (`lib/theme/lexivo_typography.dart`)** — High-legibility Material 3 scale with tight display tracking, comfortable body line heights, and tabular numerals on stats/counters (offline-safe system font stack).
-- **Components & Buttons (`lib/theme/lexivo_theme.dart`)** — Unified styling for `FilledButton`, `OutlinedButton`, `ElevatedButton`, `TextButton`, `FloatingActionButton`, `Card`, `Chip`, `SegmentedButton`, `InputDecoration`, `NavigationBar`, `NavigationRail`, `Dialog`, `BottomSheet`, and `SnackBar`.
-- **Responsive Layout** — Bottom `NavigationBar` on compact screens (`< 600px`), `NavigationRail` on tablet/desktop (`>= 600px`, extended at `>= 1024px`), centered max-width content containers, and two-column word grids on wide Home and Library views.
+## Complete Feature List
 
-## Features Included
+1. **Splash Screen** — Custom vector logo, staggered entrance animations, smooth gradient loading bar, error + Retry state, and replay preview in Settings.
+2. **Onboarding** — 4 swipeable feature slides (Discover, Organize, Practice, Grow) with theme-aware vector illustrations, highlight chips, clickable dot indicators, Back / Next / Skip / Get Started.
+3. **Authentication** — Login (email/password validation, show/hide toggle, Remember me, Forgot password dialog, Demo quick-fill, Guest mode) and Registration (name, email, password, confirm password, live strength bar).
+4. **Home Dashboard** — Time-aware greeting with profile avatar, live inline search, gradient Daily Word hero card (shuffle + bookmark), Daily Challenge banner, 5 color-coded category tiles, learning statistics, and recent vocabulary.
+5. **Vocabulary Search** — Instant search across terms, meanings, examples, parts of speech, categories, and synonyms with match highlighting, relevance / A–Z sorting, recent search history, and one-tap **Add "`<query>`"**.
+6. **Word Details & Examples** — Meaning, beginner-friendly simple explanation, pronunciation with copy button, part of speech, interactive 3-level difficulty switcher (`Beginner` / `Intermediate` / `Advanced`), numbered usage examples with "Why it works" notes, clickable synonym chips, Save/Master toggles, Copy, Edit, and Delete.
+7. **Categories** — 5 curated topic categories (**Daily life**, **Education**, **Business**, **Technology**, **Communication**) with icons, colors, live counts, and Library filter chips.
+8. **Saved Words / Bookmarks** — Dedicated favourites screen with live badge count, search, status/category filters, A–Z sort, **Revisit** next-word flow, **Recently Revisited** history chips, swipe/tap removal with Undo, and Clear all with Undo.
+9. **Interactive Quiz** — Multiple-choice quiz with 4 options (A–D), two modes (**Word → Meaning** & **Meaning → Word**), instant right/wrong feedback, streak counter, results summary, missed-word review links, and Retake.
+10. **Fill in the Blanks** — Real example sentences with inline blank highlighting, 4-word bank, toggleable hint (POS, starting letter, meaning), feedback & full sentence reveal, summary, and Play Again.
+11. **3D Flashcards** — Smooth Y-axis 3D flip animation, word/pronunciation/badges on front, meaning/explanation/example/synonyms on back, deck filters, Shuffle, grading, and session summary.
+12. **Daily Vocabulary Challenge** — 4 new/unmastered words with usage examples, circular & linear completion indicators, step dots, **Mark Complete** actions, and **New Challenge Set** rotation.
+13. **Learning Progress** — Quiz accuracy ring, completed quizzes, correct answers, learned words, daily goal & challenge bars, category mastery breakdown, recent quiz history, and reset option.
+14. **Learning History** — Searchable chronological log of studied words, flashcards, quizzes, fill-in-the-blanks, and challenges with type filters, tap-to-revisit, swipe-to-delete, and Clear history.
+15. **User Profile** — Personal info card, live **Edit Profile** dialog (name, learning focus, bio), learning statistics, and quick account actions.
+16. **Application Settings** — Account options (Profile, validated Change password, Sign out), Theme mode (System / Light / Dark), 4 accent palettes (Indigo, Teal, Rose, Amber), Notification preferences (daily reminders, time picker, streak alerts, weekly summary), Sound controls (effects, auto-pronounce, volume slider), daily goal stepper, and data reset.
+17. **Local Data Persistence** — Automatic offline-first JSON persistence via `shared_preferences` preserving bookmarks, custom/edited words, mastery/difficulty, learning history, quiz stats, daily challenge progress, and all settings across restarts.
+18. **UI/UX & Responsive Design** — `LexivoFadeIn` entrance animations, smooth tab transitions, consistent empty/error/loading views, storage-error recovery banner, and adaptive `NavigationBar` (`< 600px`) / `NavigationRail` (`>= 600px`, extended `>= 1024px`) layouts.
 
-- **Splash Screen (`lib/screens/splash_screen.dart` & `lib/widgets/lexivo_logo.dart`)** — Custom vector Lexivo brand logo (`CustomPainter`), ambient gradient backdrop, staggered entrance animations for logo/title/tagline, smooth sliding gradient loading bar, real error + Retry state, cross-fade into onboarding or the app shell, and replay preview from Settings.
-- **Onboarding Screens (`lib/screens/onboarding_screen.dart` & `lib/widgets/onboarding_illustration.dart`)** — 4 swipeable feature walkthrough slides (Discover, Organize, Practice, Grow) with theme-aware vector illustrations, highlight chips, clickable dot indicators, Back / Next / Skip / Get Started navigation, and replay access from Settings.
-- **Login Screen (`lib/screens/login_screen.dart` & `lib/services/auth_service.dart`)** — Email and password authentication with live regex/length validation, show/hide password toggle, Remember me checkbox, Forgot password dialog, inline error feedback, Demo quick-fill (`demo@lexivo.app` / `Lexivo123`), Continue as Guest mode, link to registration, and Sign out from Settings.
-- **Registration Screen (`lib/screens/register_screen.dart`)** — Full name, email, password, and confirm password form with live validation, independent show/hide password toggles, real-time password strength bar (`Weak` / `Fair` / `Good` / `Strong`), duplicate-email check, and instant signed-in entry into the app.
-- **Home Dashboard (`lib/screens/home_screen.dart`)** — Time-aware greeting with user avatar (links to Settings), live search bar with instant inline matches and Library jump, gradient Daily Word hero card with shuffle & bookmark controls, horizontal vocabulary **Categories** with live counts (tap to filter Library), **Learning Statistics** (daily goal progress, overall mastery %, and clickable stat cards), quick actions, and responsive recent vocabulary list/grid.
-- **Vocabulary Search (`lib/screens/search_screen.dart`)** — Dedicated instant search across words, definitions, examples, parts of speech, and synonyms with match highlighting, status & category filters, relevance vs A–Z sorting, recent search history with delete/clear, quick suggestion chips, and one-tap **Add "`<query>`"** for missing terms.
-- **Library** — Live search across terms/definitions/synonyms, status filters (All, Saved, Learning, Mastered), part-of-speech filter chips, swipe-to-delete with Undo, and Add Word modal sheet.
-- **Word Details (`lib/screens/word_detail_screen.dart`)** — Rich word profile showing **meaning**, **simple explanation** for beginners, **pronunciation** (with quick copy button), **part of speech**, **word difficulty** meter (`Beginner` / `Intermediate` / `Advanced`) with live level switcher, numbered **examples & usage** sentences (each with a "Why it works" beginner explanation and Copy button), clickable synonym chips that launch instant search, Save & Mastered toggles, full-entry Copy, Edit sheet (with difficulty & simple explanation), and Delete confirmation.
-- **Vocabulary Examples (`assets/data/words.json`)** — Every starter vocabulary word includes a plain-English beginner explanation plus 2 relatable example sentences with simple usage notes (also shown on the back of Practice flashcards).
-- **Vocabulary Categories (`LexivoCategory`)** — 5 curated topic categories (**Daily life**, **Education**, **Business**, **Technology**, **Communication**) with distinct icons, colors, and live word counts on Home, filter chips in Library, category chips in Word Details, and a Category selector in Add/Edit Word.
-- **Saved Words / Bookmarks (`lib/screens/saved_words_screen.dart`)** — Dedicated screen to view, search, filter (status: All / Learning / Mastered + category chips), sort (A–Z), manage (swipe or tap removal with **Undo**, **Clear all** with Undo), and **revisit** bookmarked vocabulary with a live stats summary header, **Revisit** next-word action, **Recently Revisited** history chips, and a **Practice Saved** shortcut.
-- **Vocabulary Quiz (`lib/screens/quiz_screen.dart`)** — Interactive multiple-choice quiz with **4 options (A–D)** per question, two modes (**Word → Meaning** & **Meaning → Word**), instant right/wrong feedback banners with beginner explanations, live score & streak counters, quiz results summary with missed-word review links, and Retake support.
-- **Fill in the Blanks (`lib/screens/fill_in_blanks_screen.dart`)** — Complete real example sentences with inline blank highlighting, a 4-word bank, toggleable **Show hint** (part of speech, first letter & meaning), instant right/wrong feedback with usage explanation & full sentence, summary screen with missed-word links, and Play Again.
-- **Flashcard Practice (`lib/screens/practice_screen.dart` & `lib/widgets/vocabulary_flashcard.dart`)** — True **3D Y-axis flip animations** showing the word, category, part of speech, difficulty, and pronunciation on the front, and the meaning, beginner explanation, example sentence, and synonyms on the back. Includes deck filters (All, Learning, Saved), **Shuffle**, Previous/Next navigation, Still Learning / Mastered grading, and session summary with restart.
-- **Daily Vocabulary Challenge (`lib/screens/daily_challenge_screen.dart`)** — Daily curated set of 4 new words with pronunciations, meanings, beginner-friendly usage examples, bookmarking, **Mark Complete** buttons, a live **completion indicator** (circular percentage, step dots, and progress bar), **New Challenge Set** generator, and direct Home banner & Practice shortcuts.
-- **Learning Progress (`lib/screens/learning_progress_screen.dart`)** — Live analytics dashboard showing **quiz accuracy ring**, **completed quizzes**, **correct answers**, **learned words**, daily goal & challenge bars, **category mastery breakdown**, **recent quiz history**, quick practice actions, and **Reset progress stats** confirmation.
-- **Learning History (`lib/screens/learning_history_screen.dart`)** — Chronological timeline of previously studied words, reviewed flashcards, completed quizzes, Fill in the Blanks runs, and Daily Challenge completions, with live search, activity-type filter chips, tap-to-revisit navigation, swipe-to-delete, and **Clear history** confirmation.
-- **User Profile (`lib/screens/profile_screen.dart`)** — Displays personal information (avatar, display name, email, account type, learning focus, bio) with a live **Edit Profile** dialog, **learning statistics** (words learned, saved words, quizzes done, accuracy, daily goal & mastery summary), and working **account options** (Progress, History, Saved Words, Replay Onboarding, Sign out).
-- **Settings (`lib/screens/settings_screen.dart`)** — Complete application settings covering **account settings** (User Profile link, validated Change password dialog for registered accounts, Sign out confirmation), **theme selection** (System / Light / Dark + Indigo / Teal / Rose / Amber accents), **notification preferences** (Daily reminders toggle, reminder `TimePicker`, Streak & quiz alerts, Weekly summary), **sound controls** (Sound effects, Auto-play pronunciation, Playback volume slider), adjustable daily review goal, learning history link, reset starter lexicon, splash/onboarding replays, and About dialog.
-- **Local Data Persistence (`lib/services/local_storage_service.dart`)** — Automatic offline-first JSON snapshot persistence via `shared_preferences` so **bookmarked words**, custom words, edits, difficulty ratings, **learning history**, **quiz progress & accuracy stats**, daily challenge state, recent searches, and app settings remain saved across app restarts on Android and Web.
-- **UX Polish (`lib/widgets/state_views.dart`)** — Reusable `LexivoFadeIn` entrance animations, smooth tab fade transitions, consistent `LexivoEmptyState`, `LexivoErrorState` with **Retry**, `LexivoLoadingView`, inline storage-error recovery banner, and full responsive layouts across compact and wide viewports.
+---
 
-## Running Locally
+## Running & Building
 
 ```powershell
 cd Source-Code
 flutter pub get
+
+# Run locally
 flutter run -d chrome --web-port=8080   # Web preview
-flutter run                              # Connected Android device or emulator
-```
+flutter run                              # Connected Android device / emulator
 
-## Verification
-
-```powershell
-cd Source-Code
+# Verify
 flutter analyze
 flutter test
+
+# Build release artifacts
 flutter build web --release
+flutter build apk --release
 ```
 
-Latest verified results:
+Generated release APK path (local): `apk/lexivo-1.0.0.apk` (built from `Source-Code/build/app/outputs/flutter-apk/app-release.apk`).
+
+---
+
+## Final Verification Status
+
 - `flutter analyze`: **No issues found**
-- `flutter test`: **25 / 25 tests passing** (zero warnings, covering splash, onboarding, login/registration, home dashboard, search, word details, examples, categories, saved words/bookmarks, quiz modes, fill in the blanks, 3D flashcards, daily challenge, learning progress, learning history, user profile, settings, local persistence, UX state views, and word edit/delete/reset)
+- `flutter test`: **25 / 25 tests passing** (zero warnings)
 - `flutter build web --release`: **Built `build/web` successfully** (Wasm dry run passed)
+- `flutter build apk --release`: **Built & copied to `apk/lexivo-1.0.0.apk`**

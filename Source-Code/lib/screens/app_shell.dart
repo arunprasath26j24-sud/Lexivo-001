@@ -6,7 +6,7 @@ import '../services/lexicon_service.dart';
 import '../theme/lexivo_spacing.dart';
 import '../widgets/add_word_sheet.dart';
 import '../widgets/lexivo_logo.dart';
-import 'bookmarks_screen.dart';
+import 'saved_words_screen.dart';
 import 'home_screen.dart';
 import 'learning_progress_screen.dart';
 import 'library_screen.dart';
@@ -84,7 +84,7 @@ class _AppShellState extends State<AppShell> {
   void _openBookmarksScreen() {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => BookmarksScreen(
+        builder: (_) => SavedWordsScreen(
           service: widget.service,
           onPracticeSaved: () => setState(() => _selectedIndex = 2),
         ),
