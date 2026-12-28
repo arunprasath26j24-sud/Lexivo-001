@@ -1,22 +1,28 @@
 import 'package:flutter/material.dart';
 
+import '../theme/lexivo_colors.dart';
+
 @immutable
 class AppSettings {
   const AppSettings({
     this.themeMode = ThemeMode.system,
     this.dailyGoal = 5,
+    this.accent = LexivoAccent.indigo,
   });
 
   final ThemeMode themeMode;
   final int dailyGoal;
+  final LexivoAccent accent;
 
   AppSettings copyWith({
     ThemeMode? themeMode,
     int? dailyGoal,
+    LexivoAccent? accent,
   }) {
     return AppSettings(
       themeMode: themeMode ?? this.themeMode,
       dailyGoal: dailyGoal ?? this.dailyGoal,
+      accent: accent ?? this.accent,
     );
   }
 }

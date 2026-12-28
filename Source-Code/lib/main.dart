@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import 'screens/app_shell.dart';
 import 'services/lexicon_service.dart';
+import 'theme/lexivo_spacing.dart';
+import 'theme/lexivo_theme.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -21,8 +23,6 @@ class LexivoApp extends StatefulWidget {
 }
 
 class _LexivoAppState extends State<LexivoApp> {
-  static const _seedColor = Color(0xFF3B5BDB);
-
   late final LexiconService _service;
   late final bool _ownsService;
 
@@ -44,38 +44,17 @@ class _LexivoAppState extends State<LexivoApp> {
     super.dispose();
   }
 
-  ThemeData _buildTheme(Brightness brightness) {
-    final colorScheme = ColorScheme.fromSeed(
-      seedColor: _seedColor,
-      brightness: brightness,
-    );
-    return ThemeData(
-      useMaterial3: true,
-      colorScheme: colorScheme,
-      cardTheme: CardThemeData(
-        elevation: 0,
-        color: colorScheme.surfaceContainerLow,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: BorderSide(color: colorScheme.outlineVariant),
-        ),
-      ),
-      appBarTheme: const AppBarTheme(
-        centerTitle: false,
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
       listenable: _service,
       builder: (context, _) {
+        final accent = _service.settings.accent;
         return MaterialApp(
           title: 'Lexivo',
           debugShowCheckedModeBanner: false,
-          theme: _buildTheme(Brightness.light),
-          darkTheme: _buildTheme(Brightness.dark),
+          theme: LexivoTheme.light(accent: accent),
+          darkTheme: LexivoTheme.dark(accent: accent),
           themeMode: _service.settings.themeMode,
           home: _buildHome(),
         );
@@ -91,7 +70,7 @@ class _LexivoAppState extends State<LexivoApp> {
             mainAxisSize: MainAxisSize.min,
             children: [
               CircularProgressIndicator(),
-              SizedBox(height: 16),
+              SizedBox(height: LexivoSpacing.md),
               Text('Loading Lexivo...'),
             ],
           ),
@@ -103,17 +82,17 @@ class _LexivoAppState extends State<LexivoApp> {
       return Scaffold(
         body: Center(
           child: Padding(
-            padding: const EdgeInsets.all(24),
+            padding: const EdgeInsets.all(LexivoSpacing.xl),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 const Icon(Icons.error_outline, size: 48),
-                const SizedBox(height: 12),
+                const SizedBox(height: LexivoSpacing.sm),
                 Text(
                   _service.loadError!,
                   textAlign: TextAlign.center,
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: LexivoSpacing.md),
                 FilledButton.icon(
                   onPressed: _service.initialize,
                   icon: const Icon(Icons.refresh),

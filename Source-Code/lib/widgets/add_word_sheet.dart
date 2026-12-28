@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/word_entry.dart';
 import '../services/lexicon_service.dart';
+import '../theme/lexivo_spacing.dart';
 
 class AddWordSheet extends StatefulWidget {
   const AddWordSheet({
@@ -110,7 +111,12 @@ class _AddWordSheetState extends State<AddWordSheet> {
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
     return Padding(
-      padding: EdgeInsets.fromLTRB(20, 4, 20, 20 + bottomInset),
+      padding: EdgeInsets.fromLTRB(
+        LexivoSpacing.lg,
+        LexivoSpacing.xxs,
+        LexivoSpacing.lg,
+        LexivoSpacing.lg + bottomInset,
+      ),
       child: SingleChildScrollView(
         child: Form(
           key: _formKey,
@@ -120,11 +126,9 @@ class _AddWordSheetState extends State<AddWordSheet> {
             children: [
               Text(
                 _isEditing ? 'Edit Word' : 'Add New Word',
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
+                style: Theme.of(context).textTheme.titleLarge,
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: LexivoSpacing.md),
               TextFormField(
                 controller: _termController,
                 textCapitalization: TextCapitalization.words,
@@ -157,6 +161,7 @@ class _AddWordSheetState extends State<AddWordSheet> {
                   Expanded(
                     child: DropdownButtonFormField<String>(
                       initialValue: _partOfSpeech,
+                      isExpanded: true,
                       decoration: const InputDecoration(
                         labelText: 'Part of speech',
                         border: OutlineInputBorder(),

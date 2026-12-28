@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../services/lexicon_service.dart';
+import '../theme/lexivo_spacing.dart';
+import '../theme/lexivo_theme.dart';
 import '../widgets/add_word_sheet.dart';
+import '../widgets/responsive_layout.dart';
 
 class WordDetailScreen extends StatelessWidget {
   const WordDetailScreen({
@@ -77,6 +80,7 @@ class WordDetailScreen extends StatelessWidget {
 
         final theme = Theme.of(context);
         final scheme = theme.colorScheme;
+        final semantics = context.lexivoColors;
 
         return Scaffold(
           appBar: AppBar(
@@ -129,122 +133,159 @@ class WordDetailScreen extends StatelessWidget {
               ),
             ],
           ),
-          body: ListView(
-            padding: const EdgeInsets.all(20),
-            children: [
-              Card(
-                color: scheme.primaryContainer,
-                child: Padding(
-                  padding: const EdgeInsets.all(22),
+          body: ResponsiveContent(
+            maxWidth: LexivoBreakpoints.maxReadingWidth,
+            child: ListView(
+              padding: const EdgeInsets.all(LexivoSpacing.lg),
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(LexivoSpacing.xl),
+                  decoration: BoxDecoration(
+                    borderRadius: LexivoRadii.xlAll,
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        scheme.primaryContainer,
+                        Color.lerp(
+                          scheme.primaryContainer,
+                          scheme.secondaryContainer,
+                          0.45,
+                        )!,
+                      ],
+                    ),
+                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Chip(
-                        label: Text(word.partOfSpeech),
-                        visualDensity: VisualDensity.compact,
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: LexivoSpacing.sm,
+                          vertical: LexivoSpacing.xxs,
+                        ),
+                        decoration: BoxDecoration(
+                          color:
+                              scheme.onPrimaryContainer.withValues(alpha: 0.1),
+                          borderRadius: LexivoRadii.pillAll,
+                        ),
+                        child: Text(
+                          word.partOfSpeech,
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            color: scheme.onPrimaryContainer,
+                          ),
+                        ),
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: LexivoSpacing.sm),
                       Text(
                         word.term,
                         style: theme.textTheme.displaySmall?.copyWith(
-                          fontWeight: FontWeight.w800,
                           color: scheme.onPrimaryContainer,
                         ),
                       ),
                       if (word.phonetic.isNotEmpty) ...[
-                        const SizedBox(height: 4),
+                        const SizedBox(height: LexivoSpacing.xxs),
                         Text(
                           word.phonetic,
                           style: theme.textTheme.titleMedium?.copyWith(
                             color: scheme.onPrimaryContainer
                                 .withValues(alpha: 0.8),
                             fontStyle: FontStyle.italic,
+                            fontWeight: FontWeight.w500,
                           ),
                         ),
                       ],
                     ],
                   ),
                 ),
-              ),
-              const SizedBox(height: 16),
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: () => service.toggleSaved(word.id),
-                      icon: Icon(
-                        word.isSaved ? Icons.bookmark : Icons.bookmark_border,
+                const SizedBox(height: LexivoSpacing.md),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () => service.toggleSaved(word.id),
+                        icon: Icon(
+                          word.isSaved ? Icons.bookmark : Icons.bookmark_border,
+                        ),
+                        label: Text(word.isSaved ? 'Saved' : 'Save Word'),
                       ),
-                      label: Text(word.isSaved ? 'Saved' : 'Save Word'),
+                    ),
+                    const SizedBox(width: LexivoSpacing.sm),
+                    Expanded(
+                      child: FilledButton.icon(
+                        style: word.isMastered
+                            ? FilledButton.styleFrom(
+                                backgroundColor: semantics.success,
+                                foregroundColor: scheme.onPrimary,
+                              )
+                            : null,
+                        onPressed: () => service.toggleMastered(word.id),
+                        icon: Icon(
+                          word.isMastered
+                              ? Icons.check_circle
+                              : Icons.check_circle_outline,
+                        ),
+                        label: Text(
+                          word.isMastered ? 'Mastered' : 'Mark Mastered',
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: LexivoSpacing.xl),
+                Text(
+                  'DEFINITION',
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: scheme.primary,
+                    letterSpacing: 1.0,
+                  ),
+                ),
+                const SizedBox(height: LexivoSpacing.xs),
+                Text(
+                  word.definition,
+                  style: theme.textTheme.bodyLarge,
+                ),
+                if (word.example.isNotEmpty) ...[
+                  const SizedBox(height: LexivoSpacing.xl),
+                  Text(
+                    'EXAMPLE',
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: scheme.primary,
+                      letterSpacing: 1.0,
                     ),
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: FilledButton.icon(
-                      onPressed: () => service.toggleMastered(word.id),
-                      icon: Icon(
-                        word.isMastered
-                            ? Icons.check_circle
-                            : Icons.check_circle_outline,
+                  const SizedBox(height: LexivoSpacing.xs),
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(LexivoSpacing.md),
+                      child: Text(
+                        '"${word.example}"',
+                        style: theme.textTheme.bodyLarge?.copyWith(
+                          fontStyle: FontStyle.italic,
+                        ),
                       ),
-                      label: Text(word.isMastered ? 'Mastered' : 'Mark Mastered'),
                     ),
                   ),
                 ],
-              ),
-              const SizedBox(height: 24),
-              Text(
-                'Definition',
-                style: theme.textTheme.labelLarge?.copyWith(
-                  color: scheme.primary,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                word.definition,
-                style: theme.textTheme.bodyLarge,
-              ),
-              if (word.example.isNotEmpty) ...[
-                const SizedBox(height: 22),
-                Text(
-                  'Example',
-                  style: theme.textTheme.labelLarge?.copyWith(
-                    color: scheme.primary,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Container(
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: scheme.surfaceContainerHighest,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Text(
-                    '"${word.example}"',
-                    style: theme.textTheme.bodyLarge?.copyWith(
-                      fontStyle: FontStyle.italic,
+                if (word.synonyms.isNotEmpty) ...[
+                  const SizedBox(height: LexivoSpacing.xl),
+                  Text(
+                    'SYNONYMS',
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: scheme.primary,
+                      letterSpacing: 1.0,
                     ),
                   ),
-                ),
-              ],
-              if (word.synonyms.isNotEmpty) ...[
-                const SizedBox(height: 22),
-                Text(
-                  'Synonyms',
-                  style: theme.textTheme.labelLarge?.copyWith(
-                    color: scheme.primary,
+                  const SizedBox(height: LexivoSpacing.xs),
+                  Wrap(
+                    spacing: LexivoSpacing.xs,
+                    runSpacing: LexivoSpacing.xs,
+                    children: word.synonyms
+                        .map((syn) => Chip(label: Text(syn)))
+                        .toList(growable: false),
                   ),
-                ),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: word.synonyms
-                      .map((syn) => Chip(label: Text(syn)))
-                      .toList(growable: false),
-                ),
+                ],
               ],
-            ],
+            ),
           ),
         );
       },

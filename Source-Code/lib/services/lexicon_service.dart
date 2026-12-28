@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import '../models/app_settings.dart';
 import '../models/word_entry.dart';
+import '../theme/lexivo_colors.dart';
 
 enum LibraryFilter { all, saved, mastered, learning }
 
@@ -190,6 +191,12 @@ class LexiconService extends ChangeNotifier {
     final clamped = goal.clamp(1, 50);
     if (_settings.dailyGoal == clamped) return;
     _settings = _settings.copyWith(dailyGoal: clamped);
+    notifyListeners();
+  }
+
+  void setAccent(LexivoAccent accent) {
+    if (_settings.accent == accent) return;
+    _settings = _settings.copyWith(accent: accent);
     notifyListeners();
   }
 }

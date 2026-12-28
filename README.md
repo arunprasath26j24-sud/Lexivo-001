@@ -1,6 +1,6 @@
 # Lexivo
 
-Lexivo is a Flutter vocabulary builder and flashcard trainer with a clean, modular architecture and offline starter lexicon.
+Lexivo is a Flutter vocabulary builder and flashcard trainer with a clean, modular architecture, a cohesive responsive Material 3 design system, and an offline starter lexicon.
 
 ## Project Structure
 
@@ -12,25 +12,34 @@ Common-Template/
 │   │   ├── icons/            # App icon assets
 │   │   └── images/           # Image assets
 │   ├── lib/
-│   │   ├── main.dart         # App entry point, Material 3 themes, bootstrap
+│   │   ├── main.dart         # App entry point, theme wiring, bootstrap
 │   │   ├── models/           # Data models (WordEntry, AppSettings)
 │   │   ├── screens/          # AppShell, Home, Library, Practice, WordDetail, Settings
-│   │   ├── services/         # LexiconService (state, CRUD, filtering, seed loader)
-│   │   └── widgets/          # Reusable UI (WordCard, StatCard, AddWordSheet)
-│   ├── test/widget_test.dart # Widget tests for core flows
+│   │   ├── services/         # LexiconService (state, CRUD, filtering, theme & accent)
+│   │   ├── theme/            # Design system tokens (colors, spacing, typography, theme)
+│   │   └── widgets/          # Reusable UI (WordCard, StatCard, AddWordSheet, ResponsiveContent)
+│   ├── test/widget_test.dart # Widget tests for core flows and responsive layout
 │   └── pubspec.yaml          # Dependencies and asset declarations
 ├── assets/                   # Template screenshots folder
 ├── apk/                      # Release APK/AAB output folder
 └── setup/                    # Template tooling and commit helpers
 ```
 
+## Design System
+
+- **Colors & Accents (`lib/theme/lexivo_colors.dart`)** — Refined light (`#F5F6FA` canvas) and dark (`#0D1017` canvas) surfaces, semantic status colors (`success`, `warning`, `info`) via `ThemeExtension`, and 4 live-switchable brand accents (**Indigo**, **Teal**, **Rose**, **Amber**).
+- **Spacing, Radii & Breakpoints (`lib/theme/lexivo_spacing.dart`)** — 4dp spacing scale (`xxs` 4dp to `xxxl` 48dp), consistent corner radii (`sm` 10dp to `xl` 24dp and `pill`), and responsive breakpoints (`medium: 600`, `expanded: 1024`).
+- **Typography (`lib/theme/lexivo_typography.dart`)** — High-legibility Material 3 scale with tight display tracking, comfortable body line heights, and tabular numerals on stats/counters (offline-safe system font stack).
+- **Components & Buttons (`lib/theme/lexivo_theme.dart`)** — Unified styling for `FilledButton`, `OutlinedButton`, `ElevatedButton`, `TextButton`, `FloatingActionButton`, `Card`, `Chip`, `SegmentedButton`, `InputDecoration`, `NavigationBar`, `NavigationRail`, `Dialog`, `BottomSheet`, and `SnackBar`.
+- **Responsive Layout** — Bottom `NavigationBar` on compact screens (`< 600px`), `NavigationRail` on tablet/desktop (`>= 600px`, extended at `>= 1024px`), centered max-width content containers, and two-column word grids on wide Home and Library views.
+
 ## Features Included
 
-- **Home Dashboard** — Daily review goal progress bar, Word of the Day card with bookmarking, live counts (total, saved, mastered), quick actions, and recent words.
+- **Home Dashboard** — Gradient Word of the Day hero card with bookmarking, daily goal progress bar, live clickable stat cards, quick actions, and responsive recent vocabulary list/grid.
 - **Library** — Live search across terms/definitions/synonyms, status filters (All, Saved, Learning, Mastered), part-of-speech filter chips, swipe-to-delete with Undo, and Add Word modal sheet.
-- **Word Details** — Full word view with pronunciation, definition, example sentence, synonyms, Save & Mastered toggles, Copy to clipboard, Edit form, and Delete confirmation.
-- **Flashcard Practice** — Deck filters (All, Learning, Saved), tap-to-flip cards, Previous/Next navigation, Still Learning / Mastered grading, and session summary with restart.
-- **Settings** — Working Light / Dark / System theme mode toggle, adjustable daily review goal, reset starter lexicon action, and About dialog.
+- **Word Details** — Gradient header card, definition, example sentence, synonyms, Save & Mastered toggles, Copy to clipboard, Edit form, and Delete confirmation.
+- **Flashcard Practice** — Deck filters (All, Learning, Saved), tap-to-flip gradient cards, Previous/Next navigation, Still Learning / Mastered grading, and session summary with restart.
+- **Settings** — Live System / Light / Dark theme mode switcher, live Indigo / Teal / Rose / Amber accent color selector, adjustable daily review goal, reset starter lexicon action, and About dialog.
 
 ## Running Locally
 

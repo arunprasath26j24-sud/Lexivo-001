@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../services/lexicon_service.dart';
+import '../theme/lexivo_spacing.dart';
 import '../widgets/add_word_sheet.dart';
 import 'home_screen.dart';
 import 'library_screen.dart';
@@ -80,71 +81,184 @@ class _AppShellState extends State<AppShell> {
       SettingsScreen(service: widget.service),
     ];
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (_selectedIndex == 0) ...[
-              Icon(
-                Icons.auto_stories,
-                color: Theme.of(context).colorScheme.primary,
-              ),
-              const SizedBox(width: 8),
+    final scheme = Theme.of(context).colorScheme;
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+        final useRail = !LexivoBreakpoints.isCompact(width);
+        final extendRail = LexivoBreakpoints.isExpanded(width);
+
+        final appBar = AppBar(
+          title: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (_selectedIndex == 0 && !useRail) ...[
+                Container(
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    color: scheme.primaryContainer,
+                    borderRadius: LexivoRadii.smAll,
+                  ),
+                  child: Icon(
+                    Icons.auto_stories,
+                    size: 18,
+                    color: scheme.onPrimaryContainer,
+                  ),
+                ),
+                const SizedBox(width: LexivoSpacing.xs),
+              ],
+              Text(_titles[_selectedIndex]),
             ],
-            Text(
-              _titles[_selectedIndex],
-              style: const TextStyle(fontWeight: FontWeight.w700),
-            ),
+          ),
+          actions: [
+            if (_selectedIndex == 0 || _selectedIndex == 1)
+              Padding(
+                padding: const EdgeInsets.only(right: LexivoSpacing.xs),
+                child: IconButton.filledTonal(
+                  tooltip: 'Add word',
+                  onPressed: _openAddWordSheet,
+                  icon: const Icon(Icons.add),
+                ),
+              ),
           ],
-        ),
-        actions: [
-          if (_selectedIndex == 0 || _selectedIndex == 1)
-            IconButton(
-              tooltip: 'Add word',
-              onPressed: _openAddWordSheet,
-              icon: const Icon(Icons.add),
+        );
+
+        final body = IndexedStack(
+          index: _selectedIndex,
+          children: pages,
+        );
+
+        if (useRail) {
+          return Scaffold(
+            body: Row(
+              children: [
+                NavigationRail(
+                  selectedIndex: _selectedIndex,
+                  extended: extendRail,
+                  minWidth: 78,
+                  minExtendedWidth: 210,
+                  onDestinationSelected: (index) =>
+                      setState(() => _selectedIndex = index),
+                  leading: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: LexivoSpacing.md,
+                    ),
+                    child: extendRail
+                        ? Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.all(LexivoSpacing.xs),
+                                decoration: BoxDecoration(
+                                  color: scheme.primaryContainer,
+                                  borderRadius: LexivoRadii.smAll,
+                                ),
+                                child: Icon(
+                                  Icons.auto_stories,
+                                  color: scheme.onPrimaryContainer,
+                                ),
+                              ),
+                              const SizedBox(width: LexivoSpacing.sm),
+                              Text(
+                                'Lexivo',
+                                style: Theme.of(context).textTheme.titleLarge,
+                              ),
+                            ],
+                          )
+                        : Container(
+                            padding: const EdgeInsets.all(LexivoSpacing.xs),
+                            decoration: BoxDecoration(
+                              color: scheme.primaryContainer,
+                              borderRadius: LexivoRadii.smAll,
+                            ),
+                            child: Icon(
+                              Icons.auto_stories,
+                              color: scheme.onPrimaryContainer,
+                            ),
+                          ),
+                  ),
+                  destinations: const [
+                    NavigationRailDestination(
+                      icon: Icon(Icons.home_outlined),
+                      selectedIcon: Icon(Icons.home),
+                      label: Text('Home'),
+                    ),
+                    NavigationRailDestination(
+                      icon: Icon(Icons.library_books_outlined),
+                      selectedIcon: Icon(Icons.library_books),
+                      label: Text('Library'),
+                    ),
+                    NavigationRailDestination(
+                      icon: Icon(Icons.style_outlined),
+                      selectedIcon: Icon(Icons.style),
+                      label: Text('Practice'),
+                    ),
+                    NavigationRailDestination(
+                      icon: Icon(Icons.settings_outlined),
+                      selectedIcon: Icon(Icons.settings),
+                      label: Text('Settings'),
+                    ),
+                  ],
+                ),
+                const VerticalDivider(width: 1),
+                Expanded(
+                  child: Scaffold(
+                    appBar: appBar,
+                    body: body,
+                    floatingActionButton: _selectedIndex == 1
+                        ? FloatingActionButton.extended(
+                            onPressed: _openAddWordSheet,
+                            icon: const Icon(Icons.add),
+                            label: const Text('Add Word'),
+                          )
+                        : null,
+                  ),
+                ),
+              ],
             ),
-        ],
-      ),
-      body: IndexedStack(
-        index: _selectedIndex,
-        children: pages,
-      ),
-      floatingActionButton: _selectedIndex == 1
-          ? FloatingActionButton.extended(
-              onPressed: _openAddWordSheet,
-              icon: const Icon(Icons.add),
-              label: const Text('Add Word'),
-            )
-          : null,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _selectedIndex,
-        onDestinationSelected: (index) =>
-            setState(() => _selectedIndex = index),
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home),
-            label: 'Home',
+          );
+        }
+
+        return Scaffold(
+          appBar: appBar,
+          body: body,
+          floatingActionButton: _selectedIndex == 1
+              ? FloatingActionButton.extended(
+                  onPressed: _openAddWordSheet,
+                  icon: const Icon(Icons.add),
+                  label: const Text('Add Word'),
+                )
+              : null,
+          bottomNavigationBar: NavigationBar(
+            selectedIndex: _selectedIndex,
+            onDestinationSelected: (index) =>
+                setState(() => _selectedIndex = index),
+            destinations: const [
+              NavigationDestination(
+                icon: Icon(Icons.home_outlined),
+                selectedIcon: Icon(Icons.home),
+                label: 'Home',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.library_books_outlined),
+                selectedIcon: Icon(Icons.library_books),
+                label: 'Library',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.style_outlined),
+                selectedIcon: Icon(Icons.style),
+                label: 'Practice',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.settings_outlined),
+                selectedIcon: Icon(Icons.settings),
+                label: 'Settings',
+              ),
+            ],
           ),
-          NavigationDestination(
-            icon: Icon(Icons.library_books_outlined),
-            selectedIcon: Icon(Icons.library_books),
-            label: 'Library',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.style_outlined),
-            selectedIcon: Icon(Icons.style),
-            label: 'Practice',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.settings_outlined),
-            selectedIcon: Icon(Icons.settings),
-            label: 'Settings',
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 }

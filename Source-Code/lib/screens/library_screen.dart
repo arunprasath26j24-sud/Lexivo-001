@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../models/word_entry.dart';
 import '../services/lexicon_service.dart';
+import '../theme/lexivo_spacing.dart';
+import '../widgets/responsive_layout.dart';
 import '../widgets/word_card.dart';
 import 'word_detail_screen.dart';
 
@@ -51,6 +54,9 @@ class _LibraryScreenState extends State<LibraryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+
     return ListenableBuilder(
       listenable: widget.service,
       builder: (context, _) {
@@ -65,191 +71,264 @@ class _LibraryScreenState extends State<LibraryScreen> {
             widget.filter != LibraryFilter.all ||
             _selectedPos != null;
 
-        return Column(
+        return LayoutBuilder(
+          builder: (context, constraints) {
+            final isWide = constraints.maxWidth >= LexivoBreakpoints.medium;
+            final horizontalPad =
+                isWide ? LexivoSpacing.xl : LexivoSpacing.md;
+
+            return ResponsiveContent(
+              child: Column(
+                children: [
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      horizontalPad,
+                      LexivoSpacing.sm,
+                      horizontalPad,
+                      LexivoSpacing.xs,
+                    ),
+                    child: TextField(
+                      controller: _searchController,
+                      onChanged: (_) => setState(() {}),
+                      decoration: InputDecoration(
+                        hintText: 'Search words, definitions, or synonyms',
+                        prefixIcon: const Icon(Icons.search),
+                        suffixIcon: query.isEmpty
+                            ? null
+                            : IconButton(
+                                tooltip: 'Clear search',
+                                onPressed: () {
+                                  _searchController.clear();
+                                  setState(() {});
+                                },
+                                icon: const Icon(Icons.close),
+                              ),
+                      ),
+                    ),
+                  ),
+                  SizedBox(
+                    width: double.infinity,
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      padding: EdgeInsets.symmetric(
+                        horizontal: horizontalPad,
+                        vertical: LexivoSpacing.xxs,
+                      ),
+                      child: Row(
+                        children: [
+                          ChoiceChip(
+                            label: Text('All (${widget.service.totalCount})'),
+                            selected: widget.filter == LibraryFilter.all,
+                            onSelected: (_) =>
+                                widget.onFilterChanged(LibraryFilter.all),
+                          ),
+                          const SizedBox(width: LexivoSpacing.xs),
+                          ChoiceChip(
+                            label: Text('Saved (${widget.service.savedCount})'),
+                            selected: widget.filter == LibraryFilter.saved,
+                            onSelected: (_) =>
+                                widget.onFilterChanged(LibraryFilter.saved),
+                          ),
+                          const SizedBox(width: LexivoSpacing.xs),
+                          ChoiceChip(
+                            label: Text(
+                              'Learning (${widget.service.learningCount})',
+                            ),
+                            selected: widget.filter == LibraryFilter.learning,
+                            onSelected: (_) =>
+                                widget.onFilterChanged(LibraryFilter.learning),
+                          ),
+                          const SizedBox(width: LexivoSpacing.xs),
+                          ChoiceChip(
+                            label: Text(
+                              'Mastered (${widget.service.masteredCount})',
+                            ),
+                            selected: widget.filter == LibraryFilter.mastered,
+                            onSelected: (_) =>
+                                widget.onFilterChanged(LibraryFilter.mastered),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  SizedBox(
+                    width: double.infinity,
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      padding: EdgeInsets.fromLTRB(
+                        horizontalPad,
+                        LexivoSpacing.xxs,
+                        horizontalPad,
+                        LexivoSpacing.xs,
+                      ),
+                      child: Row(
+                        children: [
+                          ...LexiconService.partsOfSpeech.map(
+                            (pos) => Padding(
+                              padding: const EdgeInsets.only(
+                                right: LexivoSpacing.xs,
+                              ),
+                              child: FilterChip(
+                                label: Text(pos),
+                                selected: _selectedPos == pos,
+                                onSelected: (selected) => setState(
+                                  () => _selectedPos = selected ? pos : null,
+                                ),
+                              ),
+                            ),
+                          ),
+                          if (hasActiveFilter)
+                            TextButton.icon(
+                              onPressed: _clearFilters,
+                              icon: const Icon(Icons.filter_alt_off, size: 18),
+                              label: const Text('Clear'),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const Divider(),
+                  Expanded(
+                    child: filtered.isEmpty
+                        ? Center(
+                            child: Padding(
+                              padding: const EdgeInsets.all(LexivoSpacing.xl),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.search_off,
+                                    size: 48,
+                                    color: scheme.onSurfaceVariant,
+                                  ),
+                                  const SizedBox(height: LexivoSpacing.sm),
+                                  Text(
+                                    hasActiveFilter
+                                        ? 'No words match your current filters.'
+                                        : 'No words in your library yet.',
+                                    textAlign: TextAlign.center,
+                                    style: theme.textTheme.bodyLarge,
+                                  ),
+                                  const SizedBox(height: LexivoSpacing.md),
+                                  if (hasActiveFilter)
+                                    OutlinedButton(
+                                      onPressed: _clearFilters,
+                                      child: const Text('Reset filters'),
+                                    )
+                                  else
+                                    FilledButton.icon(
+                                      onPressed: widget.onAddWord,
+                                      icon: const Icon(Icons.add),
+                                      label: const Text('Add word'),
+                                    ),
+                                ],
+                              ),
+                            ),
+                          )
+                        : isWide
+                            ? _buildResponsiveGrid(filtered, horizontalPad)
+                            : ListView.separated(
+                                padding: EdgeInsets.fromLTRB(
+                                  horizontalPad,
+                                  LexivoSpacing.sm,
+                                  horizontalPad,
+                                  96,
+                                ),
+                                itemCount: filtered.length,
+                                separatorBuilder: (_, _) =>
+                                    const SizedBox(height: LexivoSpacing.xs),
+                                itemBuilder: (context, index) =>
+                                    _buildDismissibleCard(
+                                  context,
+                                  filtered[index],
+                                ),
+                              ),
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Widget _buildResponsiveGrid(List<WordEntry> filtered, double horizontalPad) {
+    final rows = <Widget>[];
+    for (var i = 0; i < filtered.length; i += 2) {
+      final left = filtered[i];
+      final right = i + 1 < filtered.length ? filtered[i + 1] : null;
+      rows.add(
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-              child: TextField(
-                controller: _searchController,
-                onChanged: (_) => setState(() {}),
-                decoration: InputDecoration(
-                  hintText: 'Search words, definitions, or synonyms',
-                  prefixIcon: const Icon(Icons.search),
-                  suffixIcon: query.isEmpty
-                      ? null
-                      : IconButton(
-                          tooltip: 'Clear search',
-                          onPressed: () {
-                            _searchController.clear();
-                            setState(() {});
-                          },
-                          icon: const Icon(Icons.close),
-                        ),
-                  border: const OutlineInputBorder(),
-                  isDense: true,
+            Expanded(child: _buildDismissibleCard(context, left)),
+            const SizedBox(width: LexivoSpacing.sm),
+            Expanded(
+              child: right == null
+                  ? const SizedBox.shrink()
+                  : _buildDismissibleCard(context, right),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return ListView.separated(
+      padding: EdgeInsets.fromLTRB(
+        horizontalPad,
+        LexivoSpacing.sm,
+        horizontalPad,
+        96,
+      ),
+      itemCount: rows.length,
+      separatorBuilder: (_, _) => const SizedBox(height: LexivoSpacing.sm),
+      itemBuilder: (_, index) => rows[index],
+    );
+  }
+
+  Widget _buildDismissibleCard(BuildContext context, WordEntry word) {
+    final scheme = Theme.of(context).colorScheme;
+    return Dismissible(
+      key: ValueKey(word.id),
+      direction: DismissDirection.endToStart,
+      background: Container(
+        alignment: Alignment.centerRight,
+        padding: const EdgeInsets.only(right: LexivoSpacing.lg),
+        decoration: BoxDecoration(
+          color: scheme.errorContainer,
+          borderRadius: LexivoRadii.lgAll,
+        ),
+        child: Icon(
+          Icons.delete_outline,
+          color: scheme.onErrorContainer,
+        ),
+      ),
+      onDismissed: (_) {
+        final originalIndex = widget.service.words.indexOf(word);
+        final removed = widget.service.removeWord(word.id);
+        if (removed == null) return;
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              content: Text('Removed "${removed.term}".'),
+              action: SnackBarAction(
+                label: 'Undo',
+                onPressed: () => widget.service.restoreWord(
+                  removed,
+                  index: originalIndex < 0 ? 0 : originalIndex,
                 ),
               ),
             ),
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-              child: Row(
-                children: [
-                  ChoiceChip(
-                    label: Text('All (${widget.service.totalCount})'),
-                    selected: widget.filter == LibraryFilter.all,
-                    onSelected: (_) =>
-                        widget.onFilterChanged(LibraryFilter.all),
-                  ),
-                  const SizedBox(width: 8),
-                  ChoiceChip(
-                    label: Text('Saved (${widget.service.savedCount})'),
-                    selected: widget.filter == LibraryFilter.saved,
-                    onSelected: (_) =>
-                        widget.onFilterChanged(LibraryFilter.saved),
-                  ),
-                  const SizedBox(width: 8),
-                  ChoiceChip(
-                    label: Text('Learning (${widget.service.learningCount})'),
-                    selected: widget.filter == LibraryFilter.learning,
-                    onSelected: (_) =>
-                        widget.onFilterChanged(LibraryFilter.learning),
-                  ),
-                  const SizedBox(width: 8),
-                  ChoiceChip(
-                    label: Text('Mastered (${widget.service.masteredCount})'),
-                    selected: widget.filter == LibraryFilter.mastered,
-                    onSelected: (_) =>
-                        widget.onFilterChanged(LibraryFilter.mastered),
-                  ),
-                ],
-              ),
-            ),
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-              child: Row(
-                children: [
-                  ...LexiconService.partsOfSpeech.map(
-                    (pos) => Padding(
-                      padding: const EdgeInsets.only(right: 8),
-                      child: FilterChip(
-                        label: Text(pos),
-                        selected: _selectedPos == pos,
-                        onSelected: (selected) => setState(
-                          () => _selectedPos = selected ? pos : null,
-                        ),
-                      ),
-                    ),
-                  ),
-                  if (hasActiveFilter)
-                    TextButton.icon(
-                      onPressed: _clearFilters,
-                      icon: const Icon(Icons.filter_alt_off, size: 18),
-                      label: const Text('Clear'),
-                    ),
-                ],
-              ),
-            ),
-            const Divider(height: 1),
-            Expanded(
-              child: filtered.isEmpty
-                  ? Center(
-                      child: Padding(
-                        padding: const EdgeInsets.all(24),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.search_off,
-                              size: 48,
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .onSurfaceVariant,
-                            ),
-                            const SizedBox(height: 12),
-                            Text(
-                              hasActiveFilter
-                                  ? 'No words match your current filters.'
-                                  : 'No words in your library yet.',
-                              textAlign: TextAlign.center,
-                            ),
-                            const SizedBox(height: 12),
-                            if (hasActiveFilter)
-                              OutlinedButton(
-                                onPressed: _clearFilters,
-                                child: const Text('Reset filters'),
-                              )
-                            else
-                              FilledButton.icon(
-                                onPressed: widget.onAddWord,
-                                icon: const Icon(Icons.add),
-                                label: const Text('Add word'),
-                              ),
-                          ],
-                        ),
-                      ),
-                    )
-                  : ListView.builder(
-                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
-                      itemCount: filtered.length,
-                      itemBuilder: (context, index) {
-                        final word = filtered[index];
-                        return Dismissible(
-                          key: ValueKey(word.id),
-                          direction: DismissDirection.endToStart,
-                          background: Container(
-                            alignment: Alignment.centerRight,
-                            margin: const EdgeInsets.symmetric(vertical: 5),
-                            padding: const EdgeInsets.only(right: 20),
-                            decoration: BoxDecoration(
-                              color: Theme.of(context).colorScheme.errorContainer,
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Icon(
-                              Icons.delete_outline,
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .onErrorContainer,
-                            ),
-                          ),
-                          onDismissed: (_) {
-                            final originalIndex =
-                                widget.service.words.indexOf(word);
-                            final removed = widget.service.removeWord(word.id);
-                            if (removed == null) return;
-                            ScaffoldMessenger.of(context)
-                              ..hideCurrentSnackBar()
-                              ..showSnackBar(
-                                SnackBar(
-                                  content: Text('Removed "${removed.term}".'),
-                                  action: SnackBarAction(
-                                    label: 'Undo',
-                                    onPressed: () => widget.service.restoreWord(
-                                      removed,
-                                      index: originalIndex < 0
-                                          ? 0
-                                          : originalIndex,
-                                    ),
-                                  ),
-                                ),
-                              );
-                          },
-                          child: WordCard(
-                            word: word,
-                            onTap: () => _openWordDetail(word.id),
-                            onToggleSaved: () =>
-                                widget.service.toggleSaved(word.id),
-                            onToggleMastered: () =>
-                                widget.service.toggleMastered(word.id),
-                          ),
-                        );
-                      },
-                    ),
-            ),
-          ],
-        );
+          );
       },
+      child: WordCard(
+        word: word,
+        onTap: () => _openWordDetail(word.id),
+        onToggleSaved: () => widget.service.toggleSaved(word.id),
+        onToggleMastered: () => widget.service.toggleMastered(word.id),
+      ),
     );
   }
 }

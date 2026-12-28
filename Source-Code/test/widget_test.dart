@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:lexivo/main.dart';
 import 'package:lexivo/services/lexicon_service.dart';
+import 'package:lexivo/theme/lexivo_colors.dart';
 
 void main() {
   Future<LexiconService> createLoadedService(WidgetTester tester) async {
@@ -13,11 +14,16 @@ void main() {
 
   testWidgets('Lexivo loads starter words and navigates across tabs',
       (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(420, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
     final service = await createLoadedService(tester);
     await tester.pumpWidget(LexivoApp(service: service));
     await tester.pumpAndSettle();
 
-    expect(find.text('Lexivo'), findsOneWidget);
+    expect(find.byType(NavigationBar), findsOneWidget);
     expect(find.text('WORD OF THE DAY'), findsOneWidget);
     expect(find.text('Ephemeral'), findsWidgets);
 
@@ -51,16 +57,41 @@ void main() {
     await tester.pumpAndSettle();
     expect(service.reviewedToday, 1);
 
-    // Open Settings tab and switch theme mode.
+    // Open Settings tab and switch theme mode and accent palette.
     await tester.tap(find.text('Settings'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Dark'));
     await tester.pumpAndSettle();
     expect(service.settings.themeMode, ThemeMode.dark);
+
+    await tester.tap(find.text('Teal'));
+    await tester.pumpAndSettle();
+    expect(service.settings.accent, LexivoAccent.teal);
+  });
+
+  testWidgets('Wide layout switches to NavigationRail',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1100, 800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final service = await createLoadedService(tester);
+    await tester.pumpWidget(LexivoApp(service: service));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(NavigationRail), findsOneWidget);
+    expect(find.byType(NavigationBar), findsNothing);
+    expect(find.text('WORD OF THE DAY'), findsOneWidget);
   });
 
   testWidgets('Adding a new word updates library and counts',
       (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(420, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
     final service = await createLoadedService(tester);
     await tester.pumpWidget(LexivoApp(service: service));
     await tester.pumpAndSettle();
