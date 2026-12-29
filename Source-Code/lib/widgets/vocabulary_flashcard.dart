@@ -14,12 +14,14 @@ class VocabularyFlashcard extends StatefulWidget {
     required this.word,
     required this.isFlipped,
     required this.onTap,
+    this.onSpeak,
     this.duration = const Duration(milliseconds: 420),
   });
 
   final WordEntry word;
   final bool isFlipped;
   final VoidCallback onTap;
+  final VoidCallback? onSpeak;
   final Duration duration;
 
   @override
@@ -89,7 +91,7 @@ class _VocabularyFlashcardState extends State<VocabularyFlashcard>
                     transform: Matrix4.identity()..rotateY(math.pi),
                     child: _BackFace(word: widget.word),
                   )
-                : _FrontFace(word: widget.word),
+                : _FrontFace(word: widget.word, onSpeak: widget.onSpeak),
           );
         },
       ),
@@ -98,9 +100,13 @@ class _VocabularyFlashcardState extends State<VocabularyFlashcard>
 }
 
 class _FrontFace extends StatelessWidget {
-  const _FrontFace({required this.word});
+  const _FrontFace({
+    required this.word,
+    this.onSpeak,
+  });
 
   final WordEntry word;
+  final VoidCallback? onSpeak;
 
   @override
   Widget build(BuildContext context) {
@@ -163,6 +169,14 @@ class _FrontFace extends StatelessWidget {
                     fontWeight: FontWeight.w500,
                     color: foreground.withValues(alpha: 0.8),
                   ),
+                ),
+              ],
+              if (onSpeak != null) ...[
+                const SizedBox(height: LexivoSpacing.sm),
+                IconButton.filledTonal(
+                  tooltip: 'Pronounce word',
+                  onPressed: onSpeak,
+                  icon: const Icon(Icons.volume_up_outlined, size: 20),
                 ),
               ],
               const SizedBox(height: LexivoSpacing.xl),

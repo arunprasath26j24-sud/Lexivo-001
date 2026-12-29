@@ -68,20 +68,16 @@ class SettingsScreen extends StatelessWidget {
     }
   }
 
-  Future<void> _pickReminderTime(BuildContext context) async {
-    final picked = await showTimePicker(
-      context: context,
-      initialTime: service.settings.reminderTime,
-    );
-    if (picked != null && context.mounted) {
-      service.setReminderTime(picked);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Daily reminder set for ${service.settings.formattedReminderTime}.',
+  Future<void> _testPronunciation(BuildContext context) async {
+    final ok = await service.speak('Welcome to Lexivo');
+    if (!ok && context.mounted) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(
+            content: Text('Pronunciation is unavailable on this device.'),
           ),
-        ),
-      );
+        );
     }
   }
 
@@ -273,78 +269,18 @@ class SettingsScreen extends StatelessWidget {
               ),
               const SizedBox(height: LexivoSpacing.xl),
 
-              // 3. Notification Preferences
-              _sectionLabel(context, 'NOTIFICATIONS'),
+              // 3. Pronunciation Controls (offline TTS via flutter_tts)
+              _sectionLabel(context, 'PRONUNCIATION'),
               const SizedBox(height: LexivoSpacing.xs),
               Card(
                 clipBehavior: Clip.antiAlias,
                 child: Column(
                   children: [
-                    SwitchListTile(
-                      secondary: const Icon(Icons.notifications_outlined),
-                      title: const Text('Daily reminders'),
-                      subtitle: const Text('Get reminded to practice vocabulary'),
-                      value: settings.dailyRemindersEnabled,
-                      onChanged: service.setDailyRemindersEnabled,
-                    ),
-                    const Divider(),
-                    ListTile(
-                      enabled: settings.dailyRemindersEnabled,
-                      leading: const Icon(Icons.schedule_outlined),
-                      title: const Text('Reminder time'),
-                      subtitle: Text(
-                        settings.dailyRemindersEnabled
-                            ? settings.formattedReminderTime
-                            : 'Reminders are turned off',
-                      ),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: settings.dailyRemindersEnabled
-                          ? () => _pickReminderTime(context)
-                          : null,
-                    ),
-                    const Divider(),
-                    SwitchListTile(
-                      secondary: const Icon(Icons.local_fire_department_outlined),
-                      title: const Text('Streak & quiz alerts'),
-                      subtitle: const Text(
-                        'Celebrate streaks and daily challenge nudges',
-                      ),
-                      value: settings.streakAlertsEnabled,
-                      onChanged: service.setStreakAlertsEnabled,
-                    ),
-                    const Divider(),
-                    SwitchListTile(
-                      secondary: const Icon(Icons.summarize_outlined),
-                      title: const Text('Weekly summary'),
-                      subtitle: const Text('Recap words learned each week'),
-                      value: settings.weeklySummaryEnabled,
-                      onChanged: service.setWeeklySummaryEnabled,
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: LexivoSpacing.xl),
-
-              // 4. Sound Controls
-              _sectionLabel(context, 'SOUND CONTROLS'),
-              const SizedBox(height: LexivoSpacing.xs),
-              Card(
-                clipBehavior: Clip.antiAlias,
-                child: Column(
-                  children: [
-                    SwitchListTile(
-                      secondary: const Icon(Icons.volume_up_outlined),
-                      title: const Text('Sound effects'),
-                      subtitle: const Text('Feedback tones for quizzes & cards'),
-                      value: settings.soundEffectsEnabled,
-                      onChanged: service.setSoundEffectsEnabled,
-                    ),
-                    const Divider(),
                     SwitchListTile(
                       secondary: const Icon(Icons.record_voice_over_outlined),
                       title: const Text('Auto-play pronunciation'),
                       subtitle: const Text(
-                        'Speak words when opening flashcards or details',
+                        'Speak words automatically on Word Details',
                       ),
                       value: settings.autoPronounceEnabled,
                       onChanged: service.setAutoPronounceEnabled,
@@ -364,7 +300,7 @@ class SettingsScreen extends StatelessWidget {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text(
-                                'Playback volume',
+                                'Speech volume',
                                 style: theme.textTheme.titleSmall,
                               ),
                               Text(
@@ -380,20 +316,25 @@ class SettingsScreen extends StatelessWidget {
                           ),
                           Slider(
                             value: settings.soundVolume,
-                            onChanged: (settings.soundEffectsEnabled ||
-                                    settings.autoPronounceEnabled)
-                                ? service.setSoundVolume
-                                : null,
+                            onChanged: service.setSoundVolume,
                           ),
                         ],
                       ),
+                    ),
+                    const Divider(),
+                    ListTile(
+                      leading: const Icon(Icons.volume_up_outlined),
+                      title: const Text('Test pronunciation'),
+                      subtitle: const Text('Play a sample voice clip'),
+                      trailing: const Icon(Icons.play_arrow),
+                      onTap: () => _testPronunciation(context),
                     ),
                   ],
                 ),
               ),
               const SizedBox(height: LexivoSpacing.xl),
 
-              // 5. Study Goal
+              // 4. Study Goal
               _sectionLabel(context, 'STUDY GOAL'),
               const SizedBox(height: LexivoSpacing.xs),
               Card(

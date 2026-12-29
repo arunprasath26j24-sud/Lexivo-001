@@ -1069,7 +1069,7 @@ void main() {
     expect(find.text('Alex Morgan'), findsWidgets);
   });
 
-  testWidgets('Application settings toggles notifications, sound, and password',
+  testWidgets('Application settings toggles pronunciation and changes password',
       (WidgetTester tester) async {
     tester.view.physicalSize = const Size(420, 960);
     tester.view.devicePixelRatio = 1.0;
@@ -1115,26 +1115,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Password updated successfully.'), findsOneWidget);
 
-    // Notification preferences toggle live.
+    // Pronunciation controls toggle live and volume slider is present.
     final settingsScrollable = find
         .descendant(
           of: find.byType(SettingsScreen),
           matching: find.byType(Scrollable),
         )
         .first;
-    await tester.scrollUntilVisible(
-      find.text('Weekly summary'),
-      200,
-      scrollable: settingsScrollable,
-    );
-    await tester.ensureVisible(find.text('Weekly summary'));
-    await tester.pumpAndSettle();
-    expect(service.settings.weeklySummaryEnabled, isFalse);
-    await tester.tap(find.text('Weekly summary'));
-    await tester.pumpAndSettle();
-    expect(service.settings.weeklySummaryEnabled, isTrue);
-
-    // Sound controls toggle live.
     await tester.scrollUntilVisible(
       find.text('Auto-play pronunciation'),
       200,
@@ -1146,6 +1133,7 @@ void main() {
     await tester.tap(find.text('Auto-play pronunciation'));
     await tester.pumpAndSettle();
     expect(service.settings.autoPronounceEnabled, isTrue);
+    expect(find.text('Test pronunciation'), findsOneWidget);
   });
 
   testWidgets('Local persistence restores bookmarks, history, progress, and settings',
@@ -1167,7 +1155,7 @@ void main() {
     firstSession.recordQuizResult(correct: 4, total: 5);
     firstSession.setThemeMode(ThemeMode.dark);
     firstSession.setDailyGoal(12);
-    firstSession.setWeeklySummaryEnabled(true);
+    firstSession.setAutoPronounceEnabled(true);
     await tester.runAsync(firstSession.persist);
     firstSession.dispose();
 
@@ -1183,7 +1171,7 @@ void main() {
     expect(restarted.quizAttemptedTotal, 5);
     expect(restarted.settings.themeMode, ThemeMode.dark);
     expect(restarted.settings.dailyGoal, 12);
-    expect(restarted.settings.weeklySummaryEnabled, isTrue);
+    expect(restarted.settings.autoPronounceEnabled, isTrue);
     restarted.dispose();
   });
 

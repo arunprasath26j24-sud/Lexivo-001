@@ -11,7 +11,7 @@ The Lexivo Flutter application lives here. All `flutter` commands run from this 
 
 - `lib/main.dart` — App entry point and startup flow
 - `lib/models/` — `WordEntry`, `WordExample`, `WordDifficulty`, `LexivoCategory`, `AppSettings`, `UserProfile`
-- `lib/services/` — `LexiconService`, `AuthService`, `LocalStorageService`
+- `lib/services/` — `LexiconService`, `AuthService`, `LocalStorageService`, `SpeechService`
 - `lib/theme/` — `lexivo_colors.dart`, `lexivo_spacing.dart`, `lexivo_typography.dart`, `lexivo_theme.dart`
 - `lib/widgets/` — `LexivoLogo`, `OnboardingIllustration`, `VocabularyFlashcard`, `WordCard`, `StatCard`, `AddWordSheet`, `ResponsiveContent`, `state_views.dart`
 - `lib/screens/` — `SplashScreen`, `OnboardingScreen`, `LoginScreen`, `RegisterScreen`, `AppShell`, `HomeScreen`, `LibraryScreen`, `SearchScreen`, `WordDetailScreen`, `SavedWordsScreen`, `PracticeScreen`, `QuizScreen`, `FillInBlanksScreen`, `DailyChallengeScreen`, `LearningProgressScreen`, `LearningHistoryScreen`, `ProfileScreen`, `SettingsScreen`

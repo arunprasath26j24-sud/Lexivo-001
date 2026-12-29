@@ -23,13 +23,14 @@ Common-Template/
 │   ├── lib/
 │   │   ├── main.dart                    # Entry point & app startup flow (Splash → Onboarding → Auth → Shell)
 │   │   ├── models/
-│   │   │   ├── app_settings.dart        # Theme, accent, goal, notification & sound preferences (+ JSON)
+│   │   │   ├── app_settings.dart        # Theme, accent, goal & pronunciation preferences (+ JSON)
 │   │   │   ├── user_profile.dart        # Account profile model with initials, goal & bio
 │   │   │   └── word_entry.dart          # WordEntry, WordExample, WordDifficulty & LexivoCategory
 │   │   ├── services/
 │   │   │   ├── auth_service.dart        # Local authentication, validation, registration & password change
 │   │   │   ├── lexicon_service.dart     # Core state, CRUD, search, quiz/challenge stats, history & auto-save
-│   │   │   └── local_storage_service.dart # SharedPreferences JSON snapshot persistence
+│   │   │   ├── local_storage_service.dart # SharedPreferences JSON snapshot persistence
+│   │   │   └── speech_service.dart      # Offline TTS pronunciation service (`flutter_tts`)
 │   │   ├── theme/
 │   │   │   ├── lexivo_colors.dart       # Light/dark surfaces, semantic ThemeExtension & 4 accents
 │   │   │   ├── lexivo_spacing.dart      # 4dp spacing scale, radii & responsive breakpoints
@@ -79,7 +80,7 @@ Common-Template/
 3. **Authentication** — Login (email/password validation, show/hide toggle, Remember me, Forgot password dialog, Demo quick-fill, Guest mode) and Registration (name, email, password, confirm password, live strength bar).
 4. **Home Dashboard** — Time-aware greeting with profile avatar, live inline search, gradient Daily Word hero card (shuffle + bookmark), Daily Challenge banner, 5 color-coded category tiles, learning statistics, and recent vocabulary.
 5. **Vocabulary Search** — Instant search across terms, meanings, examples, parts of speech, categories, and synonyms with match highlighting, relevance / A–Z sorting, recent search history, and one-tap **Add "`<query>`"**.
-6. **Word Details & Examples** — Meaning, beginner-friendly simple explanation, pronunciation with copy button, part of speech, interactive 3-level difficulty switcher (`Beginner` / `Intermediate` / `Advanced`), numbered usage examples with "Why it works" notes, clickable synonym chips, Save/Master toggles, Copy, Edit, and Delete.
+6. **Word Details & Examples** — Meaning, beginner-friendly simple explanation, **real spoken pronunciation** via `flutter_tts` (plus auto-play option), part of speech, interactive 3-level difficulty switcher (`Beginner` / `Intermediate` / `Advanced`), numbered usage examples with "Why it works" notes, clickable synonym chips, Save/Master toggles, Copy, Edit, and Delete.
 7. **Categories** — 5 curated topic categories (**Daily life**, **Education**, **Business**, **Technology**, **Communication**) with icons, colors, live counts, and Library filter chips.
 8. **Saved Words / Bookmarks** — Dedicated favourites screen with live badge count, search, status/category filters, A–Z sort, **Revisit** next-word flow, **Recently Revisited** history chips, swipe/tap removal with Undo, and Clear all with Undo.
 9. **Interactive Quiz** — Multiple-choice quiz with 4 options (A–D), two modes (**Word → Meaning** & **Meaning → Word**), instant right/wrong feedback, streak counter, results summary, missed-word review links, and Retake.
@@ -89,7 +90,7 @@ Common-Template/
 13. **Learning Progress** — Quiz accuracy ring, completed quizzes, correct answers, learned words, daily goal & challenge bars, category mastery breakdown, recent quiz history, and reset option.
 14. **Learning History** — Searchable chronological log of studied words, flashcards, quizzes, fill-in-the-blanks, and challenges with type filters, tap-to-revisit, swipe-to-delete, and Clear history.
 15. **User Profile** — Personal info card, live **Edit Profile** dialog (name, learning focus, bio), learning statistics, and quick account actions.
-16. **Application Settings** — Account options (Profile, validated Change password, Sign out), Theme mode (System / Light / Dark), 4 accent palettes (Indigo, Teal, Rose, Amber), Notification preferences (daily reminders, time picker, streak alerts, weekly summary), Sound controls (effects, auto-pronounce, volume slider), daily goal stepper, and data reset.
+16. **Application Settings** — Account options (Profile, validated Change password, Sign out), Theme mode (System / Light / Dark), 4 accent palettes (Indigo, Teal, Rose, Amber), **Pronunciation** controls (Auto-play pronunciation, Speech volume slider, Test pronunciation button), daily goal stepper, and data reset. Unimplemented notification & sound-effect toggles were removed so every control performs real work.
 17. **Local Data Persistence** — Automatic offline-first JSON persistence via `shared_preferences` preserving bookmarks, custom/edited words, mastery/difficulty, learning history, quiz stats, daily challenge progress, and all settings across restarts.
 18. **UI/UX & Responsive Design** — `LexivoFadeIn` entrance animations, smooth tab transitions, consistent empty/error/loading views, storage-error recovery banner, and adaptive `NavigationBar` (`< 600px`) / `NavigationRail` (`>= 600px`, extended `>= 1024px`) layouts.
 

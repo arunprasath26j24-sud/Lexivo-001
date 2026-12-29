@@ -7,6 +7,7 @@ import '../models/app_settings.dart';
 import '../models/word_entry.dart';
 import '../theme/lexivo_colors.dart';
 import 'local_storage_service.dart';
+import 'speech_service.dart';
 
 enum LibraryFilter { all, saved, mastered, learning }
 
@@ -98,13 +99,23 @@ class LearningHistoryEntry {
 }
 
 class LexiconService extends ChangeNotifier {
-  LexiconService({LocalStorageService? storage})
-      : _storage = storage ?? LocalStorageService();
+  LexiconService({
+    LocalStorageService? storage,
+    SpeechService? speechService,
+  })  : _storage = storage ?? LocalStorageService(),
+        _speechService = speechService ?? SpeechService();
 
   static const String seedAssetPath = 'assets/data/words.json';
 
   final LocalStorageService _storage;
+  final SpeechService _speechService;
   bool _suppressPersist = false;
+
+  /// Speaks [text] aloud using the device's text-to-speech engine.
+  Future<bool> speak(String text) =>
+      _speechService.speak(text, volume: _settings.soundVolume);
+
+  Future<void> stopSpeaking() => _speechService.stop();
 
   static const List<String> partsOfSpeech = [
     'Noun',
@@ -805,42 +816,6 @@ class LexiconService extends ChangeNotifier {
   void setAccent(LexivoAccent accent) {
     if (_settings.accent == accent) return;
     _settings = _settings.copyWith(accent: accent);
-    notifyListeners();
-  }
-
-  void setDailyRemindersEnabled(bool value) {
-    if (_settings.dailyRemindersEnabled == value) return;
-    _settings = _settings.copyWith(dailyRemindersEnabled: value);
-    notifyListeners();
-  }
-
-  void setReminderTime(TimeOfDay time) {
-    if (_settings.reminderHour == time.hour &&
-        _settings.reminderMinute == time.minute) {
-      return;
-    }
-    _settings = _settings.copyWith(
-      reminderHour: time.hour,
-      reminderMinute: time.minute,
-    );
-    notifyListeners();
-  }
-
-  void setStreakAlertsEnabled(bool value) {
-    if (_settings.streakAlertsEnabled == value) return;
-    _settings = _settings.copyWith(streakAlertsEnabled: value);
-    notifyListeners();
-  }
-
-  void setWeeklySummaryEnabled(bool value) {
-    if (_settings.weeklySummaryEnabled == value) return;
-    _settings = _settings.copyWith(weeklySummaryEnabled: value);
-    notifyListeners();
-  }
-
-  void setSoundEffectsEnabled(bool value) {
-    if (_settings.soundEffectsEnabled == value) return;
-    _settings = _settings.copyWith(soundEffectsEnabled: value);
     notifyListeners();
   }
 

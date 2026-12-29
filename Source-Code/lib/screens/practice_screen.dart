@@ -326,6 +326,8 @@ class _PracticeScreenState extends State<PracticeScreen> {
                       word: deck[safeIndex],
                       isFlipped: _showAnswer,
                       onTap: () => setState(() => _showAnswer = !_showAnswer),
+                      onSpeak: () =>
+                          widget.service.speak(deck[safeIndex].term),
                     ),
                   ),
                   const SizedBox(height: LexivoSpacing.md),

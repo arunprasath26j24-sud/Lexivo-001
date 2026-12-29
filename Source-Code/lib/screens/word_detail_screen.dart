@@ -11,7 +11,7 @@ import 'search_screen.dart';
 
 /// Detailed view of a single vocabulary entry showing meaning, pronunciation,
 /// part of speech, interactive difficulty selector, example usage, and synonyms.
-class WordDetailScreen extends StatelessWidget {
+class WordDetailScreen extends StatefulWidget {
   const WordDetailScreen({
     super.key,
     required this.service,
@@ -20,6 +20,31 @@ class WordDetailScreen extends StatelessWidget {
 
   final LexiconService service;
   final String wordId;
+
+  @override
+  State<WordDetailScreen> createState() => _WordDetailScreenState();
+}
+
+class _WordDetailScreenState extends State<WordDetailScreen> {
+  LexiconService get service => widget.service;
+  String get wordId => widget.wordId;
+
+  @override
+  void initState() {
+    super.initState();
+    final word = service.findById(wordId);
+    if (word != null && service.settings.autoPronounceEnabled) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) service.speak(word.term);
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    service.stopSpeaking();
+    super.dispose();
+  }
 
   Future<void> _confirmDelete(BuildContext context, String term) async {
     final confirmed = await showDialog<bool>(
@@ -70,16 +95,16 @@ class WordDetailScreen extends StatelessWidget {
     }
   }
 
-  Future<void> _copyPronunciation(
-    BuildContext context,
-    String term,
-    String phonetic,
-  ) async {
-    await Clipboard.setData(ClipboardData(text: '$term $phonetic'));
-    if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Copied pronunciation: $phonetic')),
-      );
+  Future<void> _pronounceWord(BuildContext context, String term) async {
+    final ok = await service.speak(term);
+    if (!ok && context.mounted) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(
+            content: Text('Pronunciation is unavailable on this device.'),
+          ),
+        );
     }
   }
 
@@ -304,17 +329,14 @@ class WordDetailScreen extends StatelessWidget {
                               ),
                             ),
                           ),
-                          if (word.phonetic.isNotEmpty)
-                            IconButton.filledTonal(
-                              tooltip: 'Copy pronunciation',
-                              onPressed: () => _copyPronunciation(
-                                context,
-                                word.term,
-                                word.phonetic,
-                              ),
-                              icon: const Icon(Icons.record_voice_over_outlined,
-                                  size: 18),
+                          IconButton.filledTonal(
+                            tooltip: 'Pronounce word',
+                            onPressed: () => _pronounceWord(context, word.term),
+                            icon: const Icon(
+                              Icons.volume_up_outlined,
+                              size: 20,
                             ),
+                          ),
                         ],
                       ),
                     ],
